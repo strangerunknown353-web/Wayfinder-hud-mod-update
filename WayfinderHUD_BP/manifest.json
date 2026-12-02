@@ -36,6 +36,14 @@
     {
       "module_name": "@minecraft/server-ui",
       "version": "2.1.0"
+    },
+    {
+      "uuid": "5c1e7a3b-9d24-4f6a-8b0e-2a7d1c9e4f61",
+      "version": [
+        2,
+        0,
+        0
+      ]
     }
   ],
   "metadata": {

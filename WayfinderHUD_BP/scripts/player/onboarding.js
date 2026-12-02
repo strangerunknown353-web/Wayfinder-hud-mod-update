@@ -29,7 +29,7 @@ export function runOnboarding(player) {
     safeRun(`onboarding:${player.id}`, () => {
       if (!player.isValid) return;
       if (hadAnyData) {
-        player.sendMessage(`${PREFIX}§aUpdated to v${ADDON_VERSION}!§f New: main menu, quick targets, degrees, chunk & light info, Nether coords, session stats, 12h clock, sounds & particles.`);
+        player.sendMessage(`${PREFIX}§aUpdated to v${ADDON_VERSION}!§f New: HUD panel, themes, guide trail, routes, sharing, 50 waypoints, death history and more - see /wayfinder:menu.`);
       } else {
         player.sendMessage(`${PREFIX}§aWelcome!§f Your private HUD is on. Open everything with §e/wayfinder:menu§f.`);
       }

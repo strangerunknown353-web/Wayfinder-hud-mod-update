@@ -20,11 +20,15 @@ const VALUE_ENUM = "wayfinder:styleValue";
 
 const VALID_VALUES = {
   coordinates: ["compact", "full"],
-  compass: ["arrow", "strip"],
+  compass: ["arrow", "strip", "ribbon"],
   symbols: ["icons", "text"],
   density: ["compact", "normal", "detailed"],
   updateprofile: ["performance", "balanced", "responsive"],
-  time: ["24h", "12h"]
+  time: ["24h", "12h"],
+  position: ["actionbar", "top_left", "top_right", "middle_left", "middle_right"],
+  theme: ["classic", "ocean", "nether", "ender", "contrast", "mono"],
+  status: ["numbers", "bars"],
+  sounds: ["wayfinder", "vanilla"]
 };
 
 const SETTING_KEY_MAP = {
@@ -33,7 +37,11 @@ const SETTING_KEY_MAP = {
   symbols: "symbolStyle",
   density: "density",
   updateprofile: "updateProfile",
-  time: "timeFormat"
+  time: "timeFormat",
+  position: "hudPosition",
+  theme: "theme",
+  status: "statusStyle",
+  sounds: "soundSet"
 };
 
 export function registerStyleEnums(customCommandRegistry) {
@@ -51,7 +59,23 @@ export function registerStyleEnums(customCommandRegistry) {
     "balanced",
     "responsive",
     "24h",
-    "12h"
+    "12h",
+    "ribbon",
+    "actionbar",
+    "top_left",
+    "top_right",
+    "middle_left",
+    "middle_right",
+    "classic",
+    "ocean",
+    "nether",
+    "ender",
+    "contrast",
+    "mono",
+    "numbers",
+    "bars",
+    "wayfinder",
+    "vanilla"
   ]);
 }
 
@@ -60,7 +84,7 @@ export function registerStyleCommand(customCommandRegistry) {
     {
       ...PLAYER_COMMAND_BASE,
       name: "wayfinder:style",
-      description: "Set a display style: coordinates, compass, symbols, density, updateprofile, or time (12h/24h).",
+      description: "Set a display style: coordinates, compass, symbols, density, updateprofile, time, position, theme, status, sounds.",
       mandatoryParameters: [
         { name: "setting", type: CustomCommandParamType.Enum, enumName: SETTING_ENUM },
         { name: "value", type: CustomCommandParamType.Enum, enumName: VALUE_ENUM }

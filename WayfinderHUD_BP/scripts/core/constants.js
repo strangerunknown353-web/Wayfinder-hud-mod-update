@@ -11,7 +11,8 @@
 // version") so a schema change in one feature never forces an unrelated
 // migration pass over another. storage/migrations.js reads these.
 export const DEATH_HISTORY_VERSION = 3; // v3 (2.0 Step 2): id, cause, killer, day, real time
-export const SETTINGS_VERSION = 5; // v5 (2.0 Step 2): trail, beam, ETA, portals, nearby, death timer, sort
+export const SETTINGS_VERSION = 6; // v6 (2.0 Step 3): HUD position, theme, status bars, ribbon compass, sound set, toasts
+//   v5 (2.0 Step 2): trail, beam, ETA, portals, nearby, death timer, sort
 //   v4 (2.0 Step 1): degrees, chunk, nether coords, light, session, time format, radar entries, arrival sound
 export const WAYPOINTS_VERSION = 3; // v3 (2.0 Step 2): color, icon, favorite, note, visits
 export const HOME_VERSION = 1; // v1 (Step 2): home became a JSON envelope with `dimension`
@@ -153,7 +154,8 @@ export const TUNING = {
   trailLength: 6, // particles per trail pulse
   beamRange: 64, // horizontal blocks within which the target beam is drawn
   nearbyWaypointRange: 96,
-  portalDedupeRadius: 16, // an existing portal waypoint this close is updated instead of duplicated
+  portalDedupeRadius: 16,
+  toastTicks: 80, // HUD toast line lifetime (4s) // an existing portal waypoint this close is updated instead of duplicated
   // Radius (blocks, horizontal+vertical combined via 3D distance) within
   // which a player is considered to have "arrived" at their active target.
   arrivalRadius: 10,
@@ -187,6 +189,29 @@ export const DENSITY_LEVELS = ["compact", "normal", "detailed"];
 export const DEFAULT_DENSITY = "normal";
 
 export const HUD_PRESETS = ["minimal", "explorer", "survival", "navigator", "builder", "full"];
+
+// 2.0 Step 3: where the HUD is drawn. "actionbar" is the vanilla spot above
+// the hotbar; the others are panels drawn by the Wayfinder resource pack
+// (ui/hud_screen.json). Each panel position is selected by an invisible
+// marker of formatting codes at the start of the action bar text. Without
+// the resource pack the markers render as nothing and the HUD simply
+// appears in the vanilla action bar, so a missing RP degrades gracefully.
+export const HUD_POSITIONS = {
+  actionbar: "",
+  top_left: "§0§0§1§r",
+  top_right: "§0§0§2§r",
+  middle_left: "§0§0§3§r",
+  middle_right: "§0§0§4§r"
+};
+export const DEFAULT_HUD_POSITION = "top_left";
+
+// 2.0 Step 3: colour themes - a remap of Minecraft colour codes applied to
+// the finished HUD text (hud/themes.js). Red stays red in every theme so
+// danger (low light, death, low health) always reads as danger.
+export const THEMES = ["classic", "ocean", "nether", "ender", "contrast", "mono"];
+export const STATUS_STYLES = ["numbers", "bars"];
+export const SOUND_SETS = ["wayfinder", "vanilla"];
+export const COMPASS_STYLES = ["arrow", "strip", "ribbon"];
 
 export const TIME_FORMATS = ["24h", "12h"];
 export const DEFAULT_TIME_FORMAT = "24h";

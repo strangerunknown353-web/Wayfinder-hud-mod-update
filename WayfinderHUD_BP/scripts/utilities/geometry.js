@@ -30,6 +30,51 @@ export function yawToHeading(yaw) {
   return Math.round((((yaw + 180) % 360) + 360) % 360) % 360;
 }
 
+/** Compass heading in degrees (0 = north, 90 = east) from origin to target. */
+export function headingTo(originX, originZ, targetX, targetZ) {
+  const deg = Math.atan2(targetX - originX, -(targetZ - originZ)) * (180 / Math.PI);
+  return ((deg % 360) + 360) % 360;
+}
+
+const RIBBON_LABELS = { 0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW" };
+
+/**
+ * 2.0 Step 3: compass ribbon - a 120-degree window centred on where you
+ * face, with a tick every 10 degrees and labels on the 8 directions. If a
+ * target heading is given it's drawn ON the ribbon as targetIcon when inside
+ * the window, or as an edge arrow (« / ») telling you which way to turn.
+ *
+ *   «  · NW ·  ·  · §f[N]§7 ·  ·  ◆ NE ·
+ */
+export function getCompassRibbon(yaw, targetHeading = null, targetIcon = "◆") {
+  const facing = yawToHeading(yaw);
+  const cells = [];
+  let targetPlaced = false;
+  const usedLabels = new Set();
+  const rel = targetHeading === null ? null : ((targetHeading - facing + 540) % 360) - 180;
+  for (let offset = -60; offset <= 60; offset += 10) {
+    // Label a cell when one of the 8 directions falls within +/-5 degrees of
+    // it (45-degree labels don't line up with a 10-degree tick grid).
+    const exact = (((facing + offset) % 360) + 360) % 360;
+    const nearest45 = (Math.round(exact / 45) * 45) % 360;
+    const delta = Math.abs(((exact - nearest45 + 540) % 360) - 180);
+    // A direction exactly between two ticks would match both - label it once.
+    const label = delta <= 5 && !usedLabels.has(nearest45) ? RIBBON_LABELS[nearest45] : null;
+    if (label) usedLabels.add(nearest45);
+    let cell = label ?? "·";
+    if (rel !== null && !targetPlaced && Math.abs(rel - offset) <= 5) {
+      cell = `§e${targetIcon}§7`;
+      targetPlaced = true;
+    } else if (offset === 0) {
+      cell = `§f[${label ?? "|"}]§7`;
+    }
+    cells.push(cell);
+  }
+  const left = rel !== null && !targetPlaced && rel < -60 ? "§e« §7" : "   ";
+  const right = rel !== null && !targetPlaced && rel > 60 ? " §e»" : "   ";
+  return `§7${left}${cells.join(" ")}${right}`;
+}
+
 export function getBearing(originX, originZ, targetX, targetZ) {
   const dx = targetX - originX;
   const dz = targetZ - originZ;

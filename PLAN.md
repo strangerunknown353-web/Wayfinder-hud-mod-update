@@ -42,7 +42,7 @@ Final deliverables (after Step 5): `Wayfinder_HUD_v2.mcaddon`, `WayfinderHUD_BP.
 - ETA to target based on your speed; multi-stop routes
 - Breadcrumb trail (last N positions) with "retrace steps"
 
-## Step 3: Resource pack & visual HUD
+## Step 3: Resource pack & visual HUD ✅
 - New **resource pack**: pack icon, `texts/en_US.lang`, custom HUD textures
 - **JSON-UI HUD panel**: background, corner positioning (top-left / top-right / etc.), separate from the vanilla action bar
 - Colour **themes** (Classic, Ocean, Nether, Ender, High-contrast) and HUD scale options

@@ -20,6 +20,7 @@ const BOOK_PAGES = [
   "§lDeaths & Back§r\n/wayfinder:deaths - last 10 deaths with cause, day and a 5-minute item timer.\n\n/wayfinder:back - where you were before your last teleport, portal or death.",
   "§lPortals§r\nTravel Overworld <-> Nether and both sides are saved as one linked \"Portal\" waypoint automatically.\n\nCross-dimension targets point to the estimated spot (~).",
   "§lHUD§r\n/wayfinder:preset - minimal, explorer, survival, navigator, builder, full\n/wayfinder:settings\n/wayfinder:map - show/hide\n/wayfinder:whereami",
+  "§lLook & sound§r\nSettings > Appearance, or:\n/wayfinder:style position top_left|top_right|middle_left|middle_right|actionbar\n/wayfinder:style theme ocean\n/wayfinder:style status bars\n/wayfinder:style compass ribbon",
   "§lData§r\n/wayfinder:reset - clear your own data\n\nSounds, particles and the trail can be switched off in Settings.\n\nOfficial Bedrock scripting only - no hacks."
 ];
 

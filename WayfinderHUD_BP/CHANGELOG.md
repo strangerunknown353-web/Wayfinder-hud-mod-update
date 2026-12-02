@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.0.0] (in progress), Step 3 of 5: resource pack & visual HUD
+
+### Added: new resource pack `WayfinderHUD_RP`
+- **HUD panels** (`ui/hud_screen.json`): the HUD can now sit in a framed, semi-transparent panel at the
+  **top-left** (default), **top-right**, **middle-left** or **middle-right** of the screen instead of only
+  above the hotbar. `Settings → Appearance` or `/wayfinder:style position <...>`; `actionbar` keeps the 1.x spot.
+  The packs select a panel with an invisible colour-code marker. Without the RP the HUD simply shows in
+  the action bar, so nothing breaks.
+- **19 custom sounds** (synthesised from scratch, `sounds/wayfinder/*.ogg`, UI volume category) for every
+  feedback cue. `/wayfinder:style sounds vanilla` switches back to vanilla sounds.
+- New 256px pack icons for both packs, panel textures (nine-slice), `en_US.lang`.
+- The BP and RP depend on each other, so enabling one enables both.
+
+### Added: visual HUD (behavior pack)
+- **6 colour themes**: Classic, Ocean, Nether, Ender, High Contrast, Monochrome. Red always stays red (danger).
+- **Status bars**: health / food / armor / XP as 10-segment bars (`■■■■■■■■§8■■`). Health turns dark red with
+  a `!` at 30% or less. `numbers` keeps the 1.x single line.
+- **Compass ribbon**: a 120° scrolling ribbon with ticks every 10°, the 8 direction labels, **your target's
+  icon placed on the ribbon**, and `«`/`»` showing which way to turn when it's behind you. Used by the
+  navigator preset.
+- **Toast notifications**: a pulsing `» …` line at the top of the HUD for 4s, for arrival, route progress,
+  portal saved and shares received, each with its own sound.
+- Optional `WAYFINDER` header line.
+- New Settings → **Appearance** page; `/wayfinder:style` gains `position`, `theme`, `status`, `sounds`
+  and `compass ribbon`.
+
+### Storage
+- Settings v5 → v6 (additive): `hudPosition`, `theme`, `statusStyle`, `soundSet`, `hudTitle`, `toasts`.
+  Presets keep all appearance choices.
+
 ## [2.0.0] (in progress), Step 2 of 5: Navigation 2.0
 
 ### Added

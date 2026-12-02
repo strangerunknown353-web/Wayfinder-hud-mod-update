@@ -1,0 +1,22 @@
+import { H, Player, system } from "@minecraft/server";
+await import("./scripts/main.js");
+const reg = { registerCommand(def, fn) { H.commands[def.name] = { def, fn }; }, registerEnum(n, v) { H.enums[n] = v; } };
+H.subs.startup[0]({ customCommandRegistry: reg });
+const a = new Player("Alice", "a1"); H.players.push(a); H.subs.worldLoad[0]();
+const tick = (n = 1) => { for (let i = 0; i < n; i++) { system.currentTick += 10; for (const iv of H.intervals) if (system.currentTick % iv.t === 0) iv.fn(); } };
+const cmd = (name, p, ...args) => H.commands[name].fn({ initiator: p }, ...args);
+const show = (label) => console.log(`---- ${label} ----\n` + JSON.stringify(a.actionbar.at(-1)).slice(0, 18) + "...\n" + a.actionbar.at(-1));
+a.location = { x: 0, y: 64, z: 0 }; cmd("wayfinder:waypoint", a, "add", "Tower", "structure");
+a.location = { x: -50, y: 64, z: 80 }; cmd("wayfinder:target", a, "waypoint", "Tower");
+for (const k of ["statusHealth", "statusHunger", "statusArmor", "statusXp"]) cmd("wayfinder:settings", a, k, true);
+cmd("wayfinder:style", a, "density", "detailed");
+cmd("wayfinder:style", a, "compass", "ribbon");
+a.rot = { x: 0, y: 180 }; // facing north
+tick(4); show("default (top_left panel, classic, bars, ribbon facing N; target is NE)");
+console.log("marker ok:", a.actionbar.at(-1).startsWith("§0§0§1§r"));
+cmd("wayfinder:style", a, "theme", "ender"); cmd("wayfinder:style", a, "position", "actionbar"); a.rot = { x: 0, y: 0 };
+tick(2); show("ender theme, vanilla actionbar, facing S (target behind -> edge arrow)");
+cmd("wayfinder:style", a, "status", "numbers"); tick(2); console.log("numbers status:", a.actionbar.at(-1).split("\n").find((l) => l.includes("HP")));
+cmd("wayfinder:style", a, "sounds", "vanilla"); cmd("wayfinder:style", a, "sounds", "wayfinder");
+a.location = { x: 1, y: 64, z: 1 }; tick(2); show("arrival toast");
+console.log("sounds:", a.sounds.slice(-4).join(", "));

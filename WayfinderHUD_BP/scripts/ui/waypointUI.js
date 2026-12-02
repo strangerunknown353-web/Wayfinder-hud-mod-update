@@ -31,6 +31,7 @@ import { getSettings, applySettingsPatch } from "../storage/settings.js";
 import { markDirty } from "../player/playerCache.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { cue } from "../utilities/feedback.js";
+import { showToast } from "../hud/toast.js";
 import { waypointLabel, distanceText, coordsText, titleCase, COLOR_KEYS, ICON_KEYS, colorOptions, iconOptions } from "./uiFormat.js";
 import { WAYPOINT_CATEGORIES, DEFAULT_WAYPOINT_CATEGORY, MAX_WAYPOINTS, MAX_WAYPOINT_NAME_LENGTH, WAYPOINT_SORTS, PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
@@ -288,6 +289,7 @@ export function shareWaypointWith(player, recipient, wp) {
     cue(player, "shareSent");
     recipient.sendMessage(`${PREFIX}§b${player.name}§f shared a waypoint: §e${wp.name}§f. Open §e/wayfinder:inbox§f to accept (${getInbox(recipient).length} pending).`);
     cue(recipient, "shareReceived");
+    showToast(recipient, `${player.name} shared "${wp.name}" - /wayfinder:inbox`);
   });
 }
 

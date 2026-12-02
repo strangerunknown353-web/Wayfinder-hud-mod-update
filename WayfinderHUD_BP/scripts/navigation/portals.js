@@ -20,6 +20,7 @@ import { getSettings } from "../storage/settings.js";
 import { distance2D } from "../utilities/geometry.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { cue } from "../utilities/feedback.js";
+import { showToast } from "../hud/toast.js";
 import { safeRun } from "../core/logger.js";
 import { system } from "@minecraft/server";
 
@@ -65,6 +66,7 @@ export function handleDimensionChange(player, fromDimensionId, fromLocation, toD
     if (result.ok) {
       player.sendMessage(`${PREFIX}§dPortal saved as "${name}"§f, both sides linked. §7(Settings > Navigation to turn off)`);
       cue(player, "portalSaved");
+      showToast(player, `Portal saved: ${name}`);
     }
   });
 }

@@ -31,7 +31,13 @@ import {
   WAYPOINT_SORTS,
   TRAIL_STYLES,
   PUBLIC_WAYPOINTS_VERSION,
-  MAX_PUBLIC_WAYPOINTS
+  MAX_PUBLIC_WAYPOINTS,
+  HUD_POSITIONS,
+  DEFAULT_HUD_POSITION,
+  THEMES,
+  STATUS_STYLES,
+  SOUND_SETS,
+  COMPASS_STYLES
 } from "../core/constants.js";
 import { isValidVector3 } from "./dynamicProperties.js";
 
@@ -121,6 +127,13 @@ const DEFAULT_SETTINGS = {
   autoPortals: true, // auto-save linked portal waypoints on Overworld <-> Nether travel
   nearbyWaypoint: false, // HUD line: your nearest waypoint (other than the target)
   waypointSort: "nearest", // waypoint menu order
+  // --- 2.0 Step 3 additions ---
+  hudPosition: DEFAULT_HUD_POSITION, // key of HUD_POSITIONS
+  theme: "classic", // one of THEMES
+  statusStyle: "bars", // "numbers" | "bars"
+  soundSet: "wayfinder", // "wayfinder" (resource-pack sounds) | "vanilla"
+  hudTitle: false, // "WAYFINDER" header line at the top of the panel
+  toasts: true, // short highlighted notification line at the top of the HUD
   sounds: true, // feedback sounds for actions (utilities/feedback.js) - heard only by you
   particles: true, // short particle bursts for actions (arrival, set home, new waypoint)
   timeFormat: DEFAULT_TIME_FORMAT, // "24h" | "12h"
@@ -163,6 +176,8 @@ export const BOOLEAN_SETTING_KEYS = [
   "deathTimer",
   "autoPortals",
   "nearbyWaypoint",
+  "hudTitle",
+  "toasts",
   "sounds",
   "particles",
   "radar",
@@ -208,7 +223,11 @@ export function migrateSettings(parsed) {
   }
 
   result.coordinatesFormat = source.coordinatesFormat === "full" ? "full" : "compact";
-  result.compassStyle = source.compassStyle === "strip" ? "strip" : "arrow";
+  result.compassStyle = COMPASS_STYLES.includes(source.compassStyle) ? source.compassStyle : "arrow";
+  result.hudPosition = source.hudPosition in HUD_POSITIONS ? source.hudPosition : DEFAULT_HUD_POSITION;
+  result.theme = THEMES.includes(source.theme) ? source.theme : "classic";
+  result.statusStyle = STATUS_STYLES.includes(source.statusStyle) ? source.statusStyle : DEFAULT_SETTINGS.statusStyle;
+  result.soundSet = SOUND_SETS.includes(source.soundSet) ? source.soundSet : "wayfinder";
   result.symbolStyle = source.symbolStyle === "text" ? "text" : "icons";
   result.density = DENSITY_LEVELS.includes(source.density) ? source.density : DEFAULT_DENSITY;
   result.updateProfile = Object.keys(UPDATE_PROFILES).includes(source.updateProfile) ? source.updateProfile : DEFAULT_UPDATE_PROFILE;

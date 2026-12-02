@@ -52,7 +52,7 @@ export function fastTick() {
         if (profile.mediumPiggybackOnFast) refreshTier(player, cache, settings, "medium");
       }
 
-      HudRenderer.show(player, composeHudLines(cache, settings), cache);
+      HudRenderer.show(player, composeHudLines(cache, settings), cache, settings);
       // 2.0 Step 2: particle trail + beam toward the cached active target.
       if (settings.waypoint && cache.target) drawGuidance(player, cache.target, settings);
     });

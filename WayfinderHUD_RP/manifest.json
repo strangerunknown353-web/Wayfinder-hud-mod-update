@@ -1,0 +1,45 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Wayfinder HUD 2.0 Resources",
+    "description": "HUD panels, colour themes, custom sounds and textures for Wayfinder HUD 2.0. v2.0.0",
+    "uuid": "5c1e7a3b-9d24-4f6a-8b0e-2a7d1c9e4f61",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a83f2c10-6e47-4b59-9c1d-0f5e8b2a7d34",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "d0763983-650a-475b-8d8a-e9b93eea4c3a",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Wayfinder HUD"
+    ],
+    "product_type": "addon"
+  }
+}

@@ -76,7 +76,7 @@ export const PRESET_PATCHES = {
   // Compass, active waypoint, distance/direction, coordinates, dimension - built for pure navigation.
   navigator: {
     coordinates: true,
-    compassStyle: "strip",
+    compassStyle: "ribbon",
     compass: true,
     compassDegrees: true,
     netherCoords: true,
@@ -148,7 +148,7 @@ export const PRESET_DESCRIPTIONS = {
   minimal: "Coordinates, direction, and active waypoint only - the smallest HUD.",
   explorer: "Coordinates, Nether coords, direction, biome, time, weather, and waypoint - built for exploring.",
   survival: "Coordinates, health/food/armor/XP, time, and waypoint - built for survival play.",
-  navigator: "Compass strip with degrees, active waypoint, coordinates and Nether coords - built for pure navigation.",
+  navigator: "Compass ribbon with target marker, degrees, active waypoint, coordinates and Nether coords - built for pure navigation.",
   builder: "Exact coordinates, chunk info, light level and degrees - built for building and farms.",
   full: "Everything Wayfinder supports, all turned on."
 };
@@ -173,7 +173,13 @@ const PRESERVED_PREFERENCES = [
   "showEta",
   "deathTimer",
   "autoPortals",
-  "waypointSort"
+  "waypointSort",
+  "hudPosition",
+  "theme",
+  "statusStyle",
+  "soundSet",
+  "hudTitle",
+  "toasts"
 ];
 
 /**

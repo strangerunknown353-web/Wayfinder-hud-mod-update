@@ -34,7 +34,8 @@
 
 import { system } from "@minecraft/server";
 import { safeRun } from "../core/logger.js";
-import { TUNING } from "../core/constants.js";
+import { TUNING, HUD_POSITIONS } from "../core/constants.js";
+import { applyTheme } from "./themes.js";
 
 export const HudRenderer = {
   /**
@@ -45,9 +46,12 @@ export const HudRenderer = {
    * this is the "avoid unnecessary updates when the displayed value has not
    * changed" performance requirement applied directly to rendering.
    */
-  show(player, lines, cache) {
+  show(player, lines, cache, settings) {
     safeRun(`hud:render:${player.id}`, () => {
-      const text = lines.join("\n");
+      // 2.0 Step 3: theme remap + resource-pack panel marker. An empty HUD
+      // never gets a marker, so the panel hides when there's nothing to show.
+      const body = lines.join("\n");
+      const text = body.length === 0 ? "" : (HUD_POSITIONS[settings?.hudPosition] ?? "") + applyTheme(body, settings?.theme);
       const now = system.currentTick;
       if (cache && cache.lastRendered === text) {
         // 2.0 fix: the action bar fades a few seconds after the last call,

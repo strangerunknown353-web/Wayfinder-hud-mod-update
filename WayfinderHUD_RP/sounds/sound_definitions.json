@@ -1,0 +1,195 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "wayfinder.arrive": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/arrive",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.click_off": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/click_off",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.click_on": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/click_on",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.death": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/death",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.discovery": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/discovery",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.error": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/error",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.favorite": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/favorite",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.menu_open": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/menu_open",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.portal": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/portal",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.route_done": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/route_done",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.route_next": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/route_next",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.set_home": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/set_home",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.share": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/share",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.target_clear": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/target_clear",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.target_set": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/target_set",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.toast": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/toast",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.waypoint_add": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/waypoint_add",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.waypoint_remove": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/waypoint_remove",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "wayfinder.welcome": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/wayfinder/welcome",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    }
+  }
+}

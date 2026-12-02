@@ -20,7 +20,8 @@
 // its own line.
 // ---------------------------------------------------------------------------
 
-import { getCompassDirection, getCompassStrip, getHeightColor, yawToHeading } from "../utilities/geometry.js";
+import { getCompassDirection, getCompassStrip, getCompassRibbon, getHeightColor, yawToHeading, headingTo } from "../utilities/geometry.js";
+import { showToast } from "./toast.js";
 import { getBiomeLine } from "../utilities/biome.js";
 import { getTimeLine } from "../utilities/time.js";
 import { getStatusLines } from "../utilities/status.js";
@@ -58,9 +59,15 @@ function positionLine(player, settings) {
   return line;
 }
 
-function compassLine(player, settings) {
+function compassLine(player, settings, cache) {
   const yaw = player.getRotation().y;
   const degrees = settings.compassDegrees ? ` §7${yawToHeading(yaw)}°` : "";
+  if (settings.compassStyle === "ribbon") {
+    const t = cache.target && cache.target.dimension === player.dimension.id ? cache.target : null;
+    const heading = t ? headingTo(player.location.x, player.location.z, t.x, t.z) : null;
+    const icon = t && t.waypointIcon && settings.symbolStyle !== "text" ? WAYPOINT_ICONS[t.waypointIcon] ?? "◆" : "◆";
+    return getCompassRibbon(yaw, heading, icon) + degrees;
+  }
   if (settings.compassStyle === "strip") return `§b${getCompassStrip(yaw)}${degrees}`;
   const compass = getCompassDirection(yaw);
   return `§bFacing: ${compass.arrow} ${compass.label}${degrees}`;
@@ -86,12 +93,14 @@ function onArrive(player, cache, target, settings) {
       clearActiveTarget(player);
       player.onScreenDisplay.setTitle("§6★", { subtitle: `§f${route.name} complete!`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
       player.sendMessage(`${PREFIX}§6★ Route complete!§f All ${route.stops.length} stops visited.`);
+      showToast(player, `★ ${route.name} complete!`);
       cue(player, "routeDone");
     } else {
       saveRoute(player, { ...route, index: nextIndex });
       setActiveTarget(player, route.stops[nextIndex]);
       const next = resolveSelection(player, route.stops[nextIndex]);
       player.sendMessage(`${PREFIX}Stop ${nextIndex}/${route.stops.length} reached. Next: §e${next ? next.label : "?"}`);
+      showToast(player, `Next stop ${nextIndex + 1}/${route.stops.length}: ${next ? next.label.replace(/§./g, "") : "?"}`);
       cue(player, "routeNext");
     }
     return true;
@@ -127,6 +136,7 @@ function checkArrival(player, cache, target, description, settings) {
       player.sendMessage(`${PREFIX}§a✓ Arrived at ${plainLabel}`);
       player.onScreenDisplay.setTitle("§a✓", { subtitle: `§fArrived at §e${plainLabel}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
       if (settings.arrivalSound) cue(player, "arrive");
+      showToast(player, `Arrived at ${plainLabel}`);
       changed = onArrive(player, cache, target, settings);
     });
   }

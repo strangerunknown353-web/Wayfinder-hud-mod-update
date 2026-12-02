@@ -18,13 +18,15 @@ import { safeShowForm, wasCancelled } from "./formHelpers.js";
 import { getSettings, applySettingsPatch } from "../storage/settings.js";
 import { openWaypointList } from "./waypointUI.js";
 import { clearAllPlayerData } from "../commands/resetCommand.js";
-import { TUNING, PREFIX, TRAIL_STYLES } from "../core/constants.js";
+import { TUNING, PREFIX, TRAIL_STYLES, HUD_POSITIONS, THEMES, COMPASS_STYLES } from "../core/constants.js";
+import { THEME_LABELS } from "../hud/themes.js";
 import { safeRun } from "../core/logger.js";
 import { cue } from "../utilities/feedback.js";
 
-const CATEGORIES = ["HUD", "Navigation", "Player", "Environment", "Radar", "Feedback", "Waypoints", "Performance", "Advanced"];
+const CATEGORIES = ["HUD", "Appearance", "Navigation", "Player", "Environment", "Radar", "Feedback", "Waypoints", "Performance", "Advanced"];
 const CATEGORY_ICONS = {
   HUD: "textures/items/compass_item",
+  Appearance: "textures/items/dye_powder_purple_new",
   Navigation: "textures/items/map_filled",
   Player: "textures/items/apple_golden",
   Environment: "textures/items/clock_item",
@@ -64,7 +66,7 @@ async function openCategoryForm(player, category) {
       .toggle("Coordinates", { defaultValue: settings.coordinates })
       .dropdown("Coordinates Format", ["Compact", "Full"], { defaultValueIndex: settings.coordinatesFormat === "full" ? 1 : 0 })
       .toggle("Compass", { defaultValue: settings.compass })
-      .dropdown("Compass Style", ["Arrow", "Strip"], { defaultValueIndex: settings.compassStyle === "strip" ? 1 : 0 })
+      .dropdown("Compass Style", ["Arrow", "Strip", "Ribbon (shows target)"], { defaultValueIndex: Math.max(0, COMPASS_STYLES.indexOf(settings.compassStyle)) })
       .toggle("Heading in Degrees", { defaultValue: settings.compassDegrees })
       .toggle("Chunk Info", { defaultValue: settings.chunkInfo })
       .toggle("Nether / Overworld Coordinates", { defaultValue: settings.netherCoords })
@@ -78,12 +80,35 @@ async function openCategoryForm(player, category) {
       coordinates,
       coordinatesFormat: coordinatesFormatIndex === 1 ? "full" : "compact",
       compass,
-      compassStyle: compassStyleIndex === 1 ? "strip" : "arrow",
+      compassStyle: COMPASS_STYLES[compassStyleIndex] ?? "arrow",
       compassDegrees,
       chunkInfo,
       netherCoords,
       density: ["compact", "normal", "detailed"][densityIndex] ?? "normal",
       symbolStyle: symbolStyleIndex === 1 ? "text" : "icons"
+    });
+  } else if (category === "Appearance") {
+    const positions = Object.keys(HUD_POSITIONS);
+    form
+      .dropdown("HUD Position\n§7Panels need the Wayfinder resource pack", ["Action bar (vanilla)", "Top left panel", "Top right panel", "Middle left panel", "Middle right panel"], {
+        defaultValueIndex: Math.max(0, positions.indexOf(settings.hudPosition))
+      })
+      .dropdown("Colour Theme", THEMES.map((t) => THEME_LABELS[t]), { defaultValueIndex: Math.max(0, THEMES.indexOf(settings.theme)) })
+      .dropdown("Health / Food / Armor / XP", ["Numbers", "Bars"], { defaultValueIndex: settings.statusStyle === "bars" ? 1 : 0 })
+      .toggle("Header Line (WAYFINDER)", { defaultValue: settings.hudTitle })
+      .toggle("Toast Notifications", { defaultValue: settings.toasts })
+      .dropdown("Sound Set", ["Wayfinder (custom)", "Vanilla"], { defaultValueIndex: settings.soundSet === "vanilla" ? 1 : 0 });
+
+    const response = await safeShowForm(`ui:settings:appearance:${player.id}`, () => form.show(player));
+    if (wasCancelled(response)) return;
+    const [positionIndex, themeIndex, statusIndex, hudTitle, toasts, soundIndex] = response.formValues;
+    applySettingsPatch(player, {
+      hudPosition: positions[positionIndex] ?? "top_left",
+      theme: THEMES[themeIndex] ?? "classic",
+      statusStyle: statusIndex === 1 ? "bars" : "numbers",
+      hudTitle,
+      toasts,
+      soundSet: soundIndex === 1 ? "vanilla" : "wayfinder"
     });
   } else if (category === "Navigation") {
     form
