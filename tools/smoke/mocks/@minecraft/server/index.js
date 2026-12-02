@@ -9,7 +9,8 @@ export const system = {
   beforeEvents: { startup: ev("startup") }
 };
 export const world = {
-  afterEvents: { worldLoad: ev("worldLoad"), playerSpawn: ev("playerSpawn"), playerLeave: ev("playerLeave"), entityDie: ev("entityDie") },
+  afterEvents: { worldLoad: ev("worldLoad"), playerSpawn: ev("playerSpawn"), playerLeave: ev("playerLeave"), entityDie: ev("entityDie"), playerDimensionChange: ev("playerDimensionChange") },
+  props: {}, getDynamicProperty(k) { return this.props[k]; }, setDynamicProperty(k, v) { if (v === undefined) delete this.props[k]; else this.props[k] = v; },
   getAllPlayers: () => H.players,
   sendMessage: (m) => H.chat.push(["world", m]),
   scoreboard: { getObjective: () => undefined },
@@ -18,7 +19,7 @@ export const world = {
 export const DisplaySlotId = { Sidebar: "sidebar" };
 export const CommandPermissionLevel = { Any: 0, GameDirectors: 1 };
 export const CustomCommandStatus = { Success: 0, Failure: 1 };
-export const CustomCommandParamType = { Enum: "enum", String: "string", Integer: "int", Boolean: "bool" };
+export const CustomCommandParamType = { Enum: "enum", String: "string", Integer: "int", Boolean: "bool", PlayerSelector: "players" };
 export const EntityComponentTypes = { Inventory: "inventory", Health: "health", Equippable: "equippable" };
 export const ItemComponentTypes = { Book: "book" };
 export class ItemStack { constructor(id) { this.typeId = id; } getComponent() { return { setContents() {}, signBook() {} }; } }
@@ -37,6 +38,9 @@ export class Player {
   sendMessage(m) { this.msgs.push(m); }
   playSound(id, o) { this.sounds.push(id); }
   getRotation() { return this.rot; }
+  spawnParticle(id, loc) { this.privateParticles = (this.privateParticles||0)+1; this.lastParticle = id; }
+  getSpawnPoint() { return { x: 0, y: 64, z: 0, dimension: { id: "minecraft:overworld" } }; }
+  get commandPermissionLevel() { return this.op ? 2 : 0; }
   getVelocity() { return { x: 0.2, y: 0, z: 0 }; }
   getGameMode() { return "survival"; }
   getComponent(t) {

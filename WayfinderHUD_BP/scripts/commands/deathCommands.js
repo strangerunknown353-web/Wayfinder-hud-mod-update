@@ -1,7 +1,9 @@
 // commands/deathCommands.js
 import { system, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
 import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
-import { getDeathHistory, clearDeathHistory } from "../navigation/deathHistory.js";
+import { getDeathHistory, clearDeathHistory, describeCause } from "../navigation/deathHistory.js";
+import { openDeathHistory } from "../ui/navigationUI.js";
+import { warnThrottled } from "../core/logger.js";
 import { addWaypoint } from "../navigation/waypoints.js";
 import { describeDistance, formatDistanceLine } from "../utilities/distance.js";
 import { getIcon } from "../utilities/symbols.js";
@@ -54,7 +56,7 @@ export function registerDeathCommands(customCommandRegistry) {
 
           const settings = getSettings(player);
           const line = formatDistanceLine("Death", getIcon("death", settings.symbolStyle), "§c", describeDistance(player, deaths[0]));
-          player.sendMessage(`${PREFIX}${line}`);
+          player.sendMessage(`${PREFIX}${line} §7- ${describeCause(deaths[0])}`);
         });
       });
       return { status: CustomCommandStatus.Success };
@@ -62,29 +64,12 @@ export function registerDeathCommands(customCommandRegistry) {
   );
 
   customCommandRegistry.registerCommand(
-    { ...PLAYER_COMMAND_BASE, name: "wayfinder:deaths", description: "Chat readout of your last 5 death locations." },
+    { ...PLAYER_COMMAND_BASE, name: "wayfinder:deaths", description: "Open your death history (last 10 deaths with cause and day)." },
     (origin) => {
       const player = getCommandPlayer(origin);
       if (!player) return { status: CustomCommandStatus.Failure };
       system.run(() => {
-        safeRun(`command:deaths:${player.id}`, () => {
-          const deaths = getDeathHistory(player);
-          if (deaths.length === 0) {
-            player.sendMessage(`${PREFIX}No deaths recorded. Nice.`);
-            return;
-          }
-          player.sendMessage(`${PREFIX}Last ${deaths.length} death location(s):`);
-          deaths.forEach((point, i) => {
-            const description = describeDistance(player, point);
-            if (!description) {
-              player.sendMessage(`§c${i + 1}. §7unknown`);
-            } else if (!description.sameDimension) {
-              player.sendMessage(`§c${i + 1}. §f${description.dimensionLabel}`);
-            } else {
-              player.sendMessage(`§c${i + 1}. §f${description.horizontal}m ${description.bearing.arrow}${description.bearing.label}`);
-            }
-          });
-        });
+        openDeathHistory(player).catch((err) => warnThrottled(`ui:deaths:${player.id}`, String(err)));
       });
       return { status: CustomCommandStatus.Success };
     }

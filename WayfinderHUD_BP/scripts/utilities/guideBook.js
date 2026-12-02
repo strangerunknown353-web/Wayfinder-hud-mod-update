@@ -11,16 +11,16 @@ const BOOK_AUTHOR = "Wayfinder HUD";
 // is written with its full "wayfinder:" namespace, because that's what
 // Bedrock actually requires you to type for a custom command.
 const BOOK_PAGES = [
-  "§lWayfinder HUD 2.0§r\n\nA private, per-player HUD and navigation system. Everything you see is yours alone.\n\nStart here:\n§l/wayfinder:menu§r\n\nOne menu for targets, waypoints, presets, settings and more.",
-  "§lWhat's new in 2.0§r\n- Main menu\n- Quick target picker\n- Heading in degrees\n- Chunk info\n- Nether/Overworld coords\n- Light level\n- Session stats\n- 12h clock\n- Sounds & particles\n- HUD never fades",
-  "Quick start - try a preset:\n/wayfinder:preset\n\nminimal, explorer, survival, navigator, builder, or full.",
-  "Settings menu:\n/wayfinder:settings\n\nToggle your HUD:\n/wayfinder:map\n\nStyles:\n/wayfinder:style time 12h\n/wayfinder:style density detailed",
-  "Home:\n/wayfinder:sethome\n/wayfinder:delhome\n/wayfinder:home\n\nDeaths:\n/wayfinder:death\n/wayfinder:deaths\n/wayfinder:death save <name>\n/wayfinder:death clear",
-  "Waypoints - open the menu:\n/wayfinder:waypoint\n\nOr use commands:\nadd/remove/list/clear/goto/info/link\n\nRename:\n/wayfinder:waypointrename <old> <new>",
-  "Active target - shown on your HUD with distance, direction and height:\n/wayfinder:target home\n/wayfinder:target waypoint <name>\n/wayfinder:target death\n/wayfinder:target clear",
-  "Portals: make a \"portal\" waypoint, travel through, then run /wayfinder:waypoint link <name> on the other side.\n\nCross-dimension targets point to the estimated spot (~) in your dimension.",
-  "Radar shows nearby players in your dimension. Range, number shown, names, distance and direction are all adjustable in Settings > Radar.",
-  "Data:\n/wayfinder:reset - clear your own data\n\nSounds and particles can be switched off in Settings > Feedback.\n\nOfficial Bedrock scripting only - no hacks."
+  "§lWayfinder HUD 2.0§r\n\nA private, per-player HUD and navigation system. Everything you see is yours alone.\n\nStart here:\n§l/wayfinder:menu§r\n\nOne menu for targets, waypoints, routes, presets, settings and more.",
+  "§lWhat's new in 2.0§r\n- Main menu & quick targets\n- Particle guide trail + beam\n- 50 waypoints: colours, icons, notes, favourites\n- Routes, sharing, public waypoints\n- Back, retrace, spawn\n- Auto portal links\n- Death causes + timer",
+  "§lNavigate§r\n/wayfinder:target home | death | back | spawn | retrace | waypoint <name> | public <name> | clear\n\nA sparkle trail and a beam (within 64m) lead the way. Only you can see them.",
+  "§lWaypoints§r\n/wayfinder:waypoint opens the manager: search, sort, edit colour/icon/note/coords, favourite.\n\nCommands: add, remove, list, goto, info, link, favorite, near",
+  "§lShare & public§r\n/wayfinder:share <waypoint> <player>\n/wayfinder:inbox to accept\n\n/wayfinder:public - waypoints everyone in the world can see.",
+  "§lRoutes§r\n/wayfinder:route - pick stops, Wayfinder orders them for the shortest trip and moves to the next stop when you arrive.\n\n/wayfinder:route skip | cancel | info",
+  "§lDeaths & Back§r\n/wayfinder:deaths - last 10 deaths with cause, day and a 5-minute item timer.\n\n/wayfinder:back - where you were before your last teleport, portal or death.",
+  "§lPortals§r\nTravel Overworld <-> Nether and both sides are saved as one linked \"Portal\" waypoint automatically.\n\nCross-dimension targets point to the estimated spot (~).",
+  "§lHUD§r\n/wayfinder:preset - minimal, explorer, survival, navigator, builder, full\n/wayfinder:settings\n/wayfinder:map - show/hide\n/wayfinder:whereami",
+  "§lData§r\n/wayfinder:reset - clear your own data\n\nSounds, particles and the trail can be switched off in Settings.\n\nOfficial Bedrock scripting only - no hacks."
 ];
 
 /**

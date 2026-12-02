@@ -9,7 +9,7 @@ Final deliverables (after Step 5): `Wayfinder_HUD_v2.mcaddon`, `WayfinderHUD_BP.
 
 ---
 
-## Step 1: Core engine 2.0, main menu & feedback ✅ (this step)
+## Step 1: Core engine 2.0, main menu & feedback ✅
 **Make existing things better**
 - Fixed: HUD faded away when standing still (action bar is now kept alive)
 - Fixed: re-showing the HUD with `/wayfinder:map` stayed blank until something changed
@@ -33,7 +33,7 @@ Final deliverables (after Step 5): `Wayfinder_HUD_v2.mcaddon`, `WayfinderHUD_BP.
 - New Settings category: Feedback (sounds / particles)
 - One-time "updated to 2.0" notice for returning players
 
-## Step 2: Navigation 2.0
+## Step 2: Navigation 2.0 ✅
 - Waypoints: 50 per player, colours & icons, favourites, sort/search, notes, edit coordinates
 - **Particle guide trail** toward the active target (animated beam/arrow particles)
 - **Shared & public waypoints**: send a waypoint to a player (accept/decline), world-wide public waypoints

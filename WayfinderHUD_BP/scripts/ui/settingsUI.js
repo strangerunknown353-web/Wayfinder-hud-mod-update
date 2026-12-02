@@ -18,7 +18,7 @@ import { safeShowForm, wasCancelled } from "./formHelpers.js";
 import { getSettings, applySettingsPatch } from "../storage/settings.js";
 import { openWaypointList } from "./waypointUI.js";
 import { clearAllPlayerData } from "../commands/resetCommand.js";
-import { TUNING, PREFIX } from "../core/constants.js";
+import { TUNING, PREFIX, TRAIL_STYLES } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
 import { cue } from "../utilities/feedback.js";
 
@@ -91,12 +91,32 @@ async function openCategoryForm(player, category) {
       .toggle("Death Location", { defaultValue: settings.death })
       .toggle("Active Target", { defaultValue: settings.waypoint })
       .toggle("Auto-clear Target on Arrival", { defaultValue: settings.arrivalAutoDeactivate })
-      .toggle("Arrival Chime & Effect", { defaultValue: settings.arrivalSound });
+      .toggle("Arrival Chime & Effect", { defaultValue: settings.arrivalSound })
+      .toggle("Particle Guide Trail (only you see it)", { defaultValue: settings.guideTrail })
+      .dropdown("Trail Style", ["Sparkle", "Flame", "Soul Flame", "Happy"], { defaultValueIndex: Math.max(0, Object.keys(TRAIL_STYLES).indexOf(settings.trailStyle)) })
+      .toggle("Target Beam (within 64m)", { defaultValue: settings.targetBeam })
+      .toggle("Show ETA While Moving", { defaultValue: settings.showEta })
+      .toggle("Death Item-Despawn Timer", { defaultValue: settings.deathTimer })
+      .toggle("Nearest Waypoint Line", { defaultValue: settings.nearbyWaypoint })
+      .toggle("Auto-save Nether Portals", { defaultValue: settings.autoPortals });
 
     const response = await safeShowForm(`ui:settings:navigation:${player.id}`, () => form.show(player));
     if (wasCancelled(response)) return;
-    const [home, death, waypoint, arrivalAutoDeactivate, arrivalSound] = response.formValues;
-    applySettingsPatch(player, { home, death, waypoint, arrivalAutoDeactivate, arrivalSound });
+    const [home, death, waypoint, arrivalAutoDeactivate, arrivalSound, guideTrail, trailIndex, targetBeam, showEta, deathTimer, nearbyWaypoint, autoPortals] = response.formValues;
+    applySettingsPatch(player, {
+      home,
+      death,
+      waypoint,
+      arrivalAutoDeactivate,
+      arrivalSound,
+      guideTrail,
+      trailStyle: Object.keys(TRAIL_STYLES)[trailIndex] ?? "sparkle",
+      targetBeam,
+      showEta,
+      deathTimer,
+      nearbyWaypoint,
+      autoPortals
+    });
   } else if (category === "Player") {
     form
       .toggle("Health", { defaultValue: settings.statusHealth })

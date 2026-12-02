@@ -46,6 +46,7 @@ export const PRESET_PATCHES = {
     ...ALL_OFF_STATUS,
     movement: false,
     netherCoords: true,
+    nearbyWaypoint: true,
     home: false,
     death: true,
     waypoint: true,
@@ -131,6 +132,7 @@ export const PRESET_PATCHES = {
     netherCoords: true,
     lightLevel: true,
     sessionStats: true,
+    nearbyWaypoint: true,
     home: true,
     death: true,
     waypoint: true,
@@ -155,7 +157,24 @@ export const PRESET_DESCRIPTIONS = {
 // a preset silently reset these to defaults too (e.g. switching preset
 // turned your symbol style or update profile back). They are now carried
 // over from the player's current settings.
-const PRESERVED_PREFERENCES = ["symbolStyle", "updateProfile", "timeFormat", "sounds", "particles", "arrivalSound", "arrivalAutoDeactivate", "radarMaxDistance", "radarMaxEntries"];
+const PRESERVED_PREFERENCES = [
+  "symbolStyle",
+  "updateProfile",
+  "timeFormat",
+  "sounds",
+  "particles",
+  "arrivalSound",
+  "arrivalAutoDeactivate",
+  "radarMaxDistance",
+  "radarMaxEntries",
+  "guideTrail",
+  "trailStyle",
+  "targetBeam",
+  "showEta",
+  "deathTimer",
+  "autoPortals",
+  "waypointSort"
+];
 
 /**
  * Returns a complete settings object: defaults, then the named preset's patch,

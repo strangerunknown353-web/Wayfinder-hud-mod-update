@@ -32,7 +32,15 @@ export const CUES = {
   toggleOff: { sound: "random.click", pitch: 0.8, volume: 0.5 },
   death: { sound: "note.bass", pitch: 0.5, volume: 0.8 },
   error: { sound: "note.didgeridoo", pitch: 0.8, volume: 0.6 },
-  welcome: { sound: "random.levelup", pitch: 1.0, volume: 0.5, particle: "minecraft:villager_happy" }
+  welcome: { sound: "random.levelup", pitch: 1.0, volume: 0.5, particle: "minecraft:villager_happy" },
+  // 2.0 Step 2
+  shareReceived: { sound: "random.orb", pitch: 1.5, volume: 0.8 },
+  shareSent: { sound: "note.pling", pitch: 1.8, volume: 0.6 },
+  routeNext: { sound: "note.pling", pitch: 1.2, volume: 0.8, particle: "minecraft:villager_happy" },
+  routeDone: { sound: "random.levelup", pitch: 1.2, volume: 0.8, particle: "minecraft:totem_particle" },
+  portalSaved: { sound: "random.orb", pitch: 0.6, volume: 0.7, particle: "minecraft:endrod" },
+  favorite: { sound: "note.chime", pitch: 1.4, volume: 0.6 },
+  publicAdd: { sound: "note.bell", pitch: 1.2, volume: 0.7, particle: "minecraft:villager_happy" }
 };
 
 /** Plays a named feedback cue for `player` only, honouring their settings. */
@@ -50,9 +58,16 @@ export function cue(player, name) {
       const { x, y, z } = player.location;
       // A small ring of bursts around the player rather than one point -
       // reads as a deliberate "effect" without being noisy.
+      // 2.0 Step 2: Player#spawnParticle (visible only to this player) when
+      // available, matching the private-HUD rule; world-visible fallback
+      // only on game versions without it.
+      const spawn =
+        typeof player.spawnParticle === "function"
+          ? (loc) => player.spawnParticle(def.particle, loc)
+          : (loc) => player.dimension.spawnParticle(def.particle, loc);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        player.dimension.spawnParticle(def.particle, { x: x + Math.cos(a) * 0.8, y: y + 1, z: z + Math.sin(a) * 0.8 });
+        spawn({ x: x + Math.cos(a) * 0.8, y: y + 1, z: z + Math.sin(a) * 0.8 });
       }
     });
   }

@@ -12,3 +12,4 @@ cp "$here"/*.mjs "$work/"
 cd "$work"
 node test.mjs
 node walk.mjs
+node step2.mjs

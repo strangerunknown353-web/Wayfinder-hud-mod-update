@@ -9,7 +9,8 @@
 
 import { system, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
 import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
-import { addWaypoint, removeWaypoint, clearWaypoints, getWaypoints, linkWaypoint } from "../navigation/waypoints.js";
+import { addWaypoint, removeWaypoint, clearWaypoints, getWaypoints, linkWaypoint, toggleFavorite, sortWaypoints, findWaypoint } from "../navigation/waypoints.js";
+import { markDirty } from "../player/playerCache.js";
 import { setActiveTargetWaypointById } from "../navigation/activeTarget.js";
 import { describeDistance, formatDistanceLine, formatDistanceDetail } from "../utilities/distance.js";
 import { getIcon } from "../utilities/symbols.js";
@@ -24,7 +25,7 @@ const ACTION_ENUM = "wayfinder:waypointAction";
 const CATEGORY_ENUM = "wayfinder:waypointCategory";
 
 export function registerWaypointEnum(customCommandRegistry) {
-  customCommandRegistry.registerEnum(ACTION_ENUM, ["add", "remove", "list", "clear", "goto", "info", "link"]);
+  customCommandRegistry.registerEnum(ACTION_ENUM, ["add", "remove", "list", "clear", "goto", "info", "link", "favorite", "near"]);
   customCommandRegistry.registerEnum(CATEGORY_ENUM, WAYPOINT_CATEGORIES);
 }
 
@@ -82,8 +83,8 @@ export function registerWaypointCommand(customCommandRegistry) {
             }
             const settings = getSettings(player);
             player.sendMessage(`${PREFIX}Your waypoints (${entries.length}):`);
-            for (const wp of entries) {
-              const line = formatDistanceLine(`${wp.name} §7[${wp.category}]`, getIcon("waypoint", settings.symbolStyle), "§e", describeDistance(player, wp));
+            for (const wp of sortWaypoints(entries, settings.waypointSort, player)) {
+              const line = formatDistanceLine(`${wp.favorite ? "★ " : ""}${wp.name} §7[${wp.category}]`, getIcon("waypoint", settings.symbolStyle), "§e", describeDistance(player, wp));
               player.sendMessage(line ?? `§e${wp.name}`);
             }
             return;
@@ -106,6 +107,7 @@ export function registerWaypointCommand(customCommandRegistry) {
               return;
             }
             setActiveTargetWaypointById(player, waypoint.id);
+            markDirty(player.id);
             player.sendMessage(`${PREFIX}"${waypoint.name}" is now your active waypoint.`);
             cue(player, "targetSet");
             return;
@@ -130,6 +132,32 @@ export function registerWaypointCommand(customCommandRegistry) {
             if (waypoint.link) {
               player.sendMessage(`§7Linked: §fX: ${Math.floor(waypoint.link.x)}  Z: ${Math.floor(waypoint.link.z)}  (${getDimensionLabel(waypoint.link.dimension)})`);
             }
+            return;
+          }
+
+          if (action === "favorite") {
+            const wp = name ? findWaypoint(player, name) : undefined;
+            if (!wp) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint favorite <name>`);
+              return;
+            }
+            const r = toggleFavorite(player, wp.id);
+            if (r.ok) {
+              player.sendMessage(`${PREFIX}"${wp.name}" ${r.waypoint.favorite ? "§6★ added to" : "removed from"}§f favourites.`);
+              cue(player, "favorite");
+            }
+            return;
+          }
+
+          if (action === "near") {
+            const sorted = sortWaypoints(getWaypoints(player), "nearest", player).filter((wp) => wp.dimension === player.dimension.id).slice(0, 5);
+            if (sorted.length === 0) {
+              player.sendMessage(`${PREFIX}No waypoints in this dimension.`);
+              return;
+            }
+            const settings = getSettings(player);
+            player.sendMessage(`${PREFIX}Nearest waypoints:`);
+            for (const wp of sorted) player.sendMessage(formatDistanceLine(wp.name, getIcon("waypoint", settings.symbolStyle), "§e", describeDistance(player, wp)));
             return;
           }
 

@@ -20,6 +20,7 @@ import { sampleSession } from "../player/sessionStats.js";
 import { getSettings, onSettingsChanged } from "../storage/settings.js";
 import { refreshTier, refreshAll } from "./hudCache.js";
 import { safeRun } from "../core/logger.js";
+import { drawGuidance } from "../navigation/guideTrail.js";
 import { UPDATE_PROFILES, DEFAULT_UPDATE_PROFILE } from "../core/constants.js";
 
 onSettingsChanged((player) => markDirty(player.id));
@@ -52,6 +53,8 @@ export function fastTick() {
       }
 
       HudRenderer.show(player, composeHudLines(cache, settings), cache);
+      // 2.0 Step 2: particle trail + beam toward the cached active target.
+      if (settings.waypoint && cache.target) drawGuidance(player, cache.target, settings);
     });
   });
 }

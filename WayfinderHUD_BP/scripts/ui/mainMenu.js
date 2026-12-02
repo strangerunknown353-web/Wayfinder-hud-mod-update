@@ -23,13 +23,15 @@ import { openSettingsMenu } from "./settingsUI.js";
 import { getWaypoints } from "../navigation/waypoints.js";
 import { getHome, setHome } from "../navigation/homeWaypoint.js";
 import { getDeathHistory } from "../navigation/deathHistory.js";
-import {
-  resolveActiveTarget,
-  setActiveTargetHome,
-  setActiveTargetDeath,
-  setActiveTargetWaypointById,
-  clearActiveTarget
-} from "../navigation/activeTarget.js";
+import { resolveActiveTarget, setActiveTarget, clearActiveTarget, getSpawnPoint } from "../navigation/activeTarget.js";
+import { getBackPoint } from "../navigation/backPoint.js";
+import { breadcrumbCount } from "../navigation/breadcrumbs.js";
+import { getPublicWaypoints } from "../navigation/publicWaypoints.js";
+import { getRoute } from "../navigation/route.js";
+import { getInbox } from "../navigation/sharing.js";
+import { sortWaypoints } from "../navigation/waypoints.js";
+import { openPublicWaypoints, openRouteMenu, openDeathHistory, openInbox } from "./navigationUI.js";
+import { waypointLabel, distanceText as menuDistance } from "./uiFormat.js";
 import { describeDistance, formatDistanceLine } from "../utilities/distance.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { getChunkInfo } from "../utilities/chunk.js";
@@ -61,7 +63,10 @@ export async function openMainMenu(player) {
 
   const form = new ActionFormData()
     .title("§l§bWayfinder HUD")
-    .body(`§7Active target: §f${targetText}\n§7Waypoints: §f${getWaypoints(player).length}  §7HUD: §f${isHudVisible(player) ? "shown" : "hidden"}`);
+    .body(
+      `§7Active target: §f${targetText}\n§7Waypoints: §f${getWaypoints(player).length}  §7HUD: §f${isHudVisible(player) ? "shown" : "hidden"}` +
+        (getRoute(player) ? `\n§6Route active: ${getRoute(player).name}` : "")
+    );
 
   const actions = [];
   const add = (label, icon, action) => {
@@ -69,7 +74,12 @@ export async function openMainMenu(player) {
     actions.push(action);
   };
   add("§2Navigate to...\n§8Pick an active target", "textures/items/compass_item", () => openTargetPicker(player));
-  add("Waypoints\n§8Create, edit, link", "textures/items/map_filled", () => openWaypointList(player));
+  const inboxCount = getInbox(player).length;
+  if (inboxCount > 0) add(`§b✉ Inbox (${inboxCount})\n§8Waypoints shared with you`, "textures/items/paper", () => openInbox(player));
+  add("Waypoints\n§8Create, edit, share", "textures/items/map_filled", () => openWaypointList(player));
+  add("Public Waypoints\n§8Shared with everyone", "textures/items/map_locked", () => openPublicWaypoints(player));
+  add(getRoute(player) ? "§6Route\n§8Skip / cancel" : "Plan a Route\n§8Multi-stop trip", "textures/items/sign", () => openRouteMenu(player));
+  add("Death History\n§8Last 10 deaths", "textures/items/totem", () => openDeathHistory(player));
   add("Set Home Here", "textures/items/bed_red", () => confirmSetHome(player));
   add("HUD Presets\n§8One-tap layouts", "textures/items/book_writable", () => openPresetPicker(player));
   add("Settings", "textures/items/redstone_dust", () => openSettingsMenu(player));
@@ -89,46 +99,32 @@ export async function openMainMenu(player) {
 }
 
 export async function openTargetPicker(player) {
-  const home = getHome(player);
-  const deaths = getDeathHistory(player);
-  const waypoints = getWaypoints(player);
-
-  const form = new ActionFormData().title("Navigate to...").body("Choose where your HUD should point.");
+  const settings = getSettings(player);
+  const form = new ActionFormData().title("Navigate to...").body("Choose where your HUD (and guide trail) should point.");
   const choices = [];
-  const distanceText = (point) => plainLine(formatDistanceLine("", "", "", describeDistance(player, point))).replace(/^\s*:\s*/, "");
+  const add = (label, icon, selection, name) => {
+    form.button(label, icon);
+    choices.push({ selection, name });
+  };
 
-  if (home) {
-    form.button(`§2Home\n§8${distanceText(home)}`, "textures/items/bed_red");
-    choices.push(() => {
-      setActiveTargetHome(player);
-      return "Home";
-    });
+  const home = getHome(player);
+  if (home) add(`§2Home\n§8${menuDistance(player, home)}`, "textures/items/bed_red", { kind: "home" }, "Home");
+  const spawn = getSpawnPoint(player);
+  if (spawn) add(`Bed / Spawn Point\n§8${menuDistance(player, spawn)}`, "textures/items/bed_white", { kind: "spawn" }, "your spawn point");
+  const back = getBackPoint(player);
+  if (back) add(`Back\n§8before last ${back.reason || "move"} · ${menuDistance(player, back)}`, "textures/ui/arrow_left", { kind: "back" }, "your Back point");
+  const deaths = getDeathHistory(player);
+  if (deaths.length > 0) add(`§4Last Death\n§8${menuDistance(player, deaths[0])}`, "textures/items/totem", { kind: "death" }, "your last death");
+  if (breadcrumbCount(player.id) > 1) add(`Retrace My Steps\n§8${breadcrumbCount(player.id)} breadcrumbs`, "textures/items/wheat", { kind: "retrace" }, "your breadcrumb trail");
+
+  for (const wp of sortWaypoints(getWaypoints(player), settings.waypointSort, player)) {
+    add(`${waypointLabel(wp)}\n§8${menuDistance(player, wp)}`, undefined, { kind: "waypoint", id: wp.id }, `"${wp.name}"`);
   }
-  if (deaths.length > 0) {
-    form.button(`§4Last Death\n§8${distanceText(deaths[0])}`, "textures/items/totem");
-    choices.push(() => {
-      setActiveTargetDeath(player);
-      return "your last death";
-    });
+  for (const wp of getPublicWaypoints()) {
+    add(`${waypointLabel(wp)} §7(public)\n§8${menuDistance(player, wp)}`, undefined, { kind: "public", id: wp.id }, `"${wp.name}"`);
   }
-  // Nearest waypoints first (same dimension), then the rest.
-  const sorted = waypoints
-    .map((wp) => ({ wp, d: describeDistance(player, wp) }))
-    .sort((a, b) => (a.d?.sameDimension ? a.d.horizontal : 1e9) - (b.d?.sameDimension ? b.d.horizontal : 1e9));
-  for (const { wp } of sorted) {
-    form.button(`${wp.name}\n§8${distanceText(wp)}`, "textures/items/map_filled");
-    choices.push(() => {
-      setActiveTargetWaypointById(player, wp.id);
-      return `"${wp.name}"`;
-    });
-  }
-  if (resolveActiveTarget(player)) {
-    form.button("§cClear Target", "textures/blocks/barrier");
-    choices.push(() => {
-      clearActiveTarget(player);
-      return null;
-    });
-  }
+  if (resolveActiveTarget(player)) add("§cClear Target", "textures/blocks/barrier", null, null);
+
   if (choices.length === 0) {
     player.sendMessage(`${PREFIX}Nothing to navigate to yet - set a Home or add a waypoint first.`);
     cue(player, "error");
@@ -140,10 +136,11 @@ export async function openTargetPicker(player) {
   const choice = choices[response.selection];
   if (!choice) return;
   safeRun(`ui:targetPicker:apply:${player.id}`, () => {
-    const label = choice();
+    if (choice.selection) setActiveTarget(player, choice.selection);
+    else clearActiveTarget(player);
     markDirty(player.id);
-    if (label) {
-      player.sendMessage(`${PREFIX}Now navigating to ${label}.`);
+    if (choice.name) {
+      player.sendMessage(`${PREFIX}Now navigating to ${choice.name}.`);
       cue(player, "targetSet");
     } else {
       player.sendMessage(`${PREFIX}Active target cleared.`);
@@ -226,7 +223,7 @@ async function openAbout(player) {
       `§lWayfinder HUD v${ADDON_VERSION}§r\n\n` +
         "A private, per-player HUD and navigation system.\n\n" +
         "Every player has their own HUD, settings, Home, deaths and waypoints - nothing you do affects anyone else.\n\n" +
-        "Commands: /wayfinder:menu, /wayfinder:settings, /wayfinder:waypoint, /wayfinder:target, /wayfinder:preset, /wayfinder:map"
+        "Commands: /wayfinder:menu, /wayfinder:waypoint, /wayfinder:target, /wayfinder:back, /wayfinder:route, /wayfinder:public, /wayfinder:share, /wayfinder:inbox, /wayfinder:settings, /wayfinder:preset, /wayfinder:map"
     )
     .button1("Close")
     .button2("« Main Menu");

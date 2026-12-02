@@ -25,11 +25,16 @@ import { safeRun, warnThrottled } from "../core/logger.js";
 // ---------------------------------------------------------------------------
 const readCache = new Map(); // entityId -> Map<key, value>
 
+// The world object has no id; its properties are cached under this key and
+// never pruned (2.0 Step 2: public waypoints live on the world).
+const WORLD_CACHE_KEY = "__world__";
+
 function entityCache(entity) {
-  let map = readCache.get(entity.id);
+  const id = entity.id ?? WORLD_CACHE_KEY;
+  let map = readCache.get(id);
   if (!map) {
     map = new Map();
-    readCache.set(entity.id, map);
+    readCache.set(id, map);
   }
   return map;
 }
@@ -68,7 +73,7 @@ export function forgetCachedReads(entityId) {
 /** Defense-in-depth sweep: drops cached reads for ids not in `onlineIds`. */
 export function pruneCachedReads(onlineIds) {
   for (const entityId of readCache.keys()) {
-    if (!onlineIds.has(entityId)) readCache.delete(entityId);
+    if (entityId !== WORLD_CACHE_KEY && !onlineIds.has(entityId)) readCache.delete(entityId);
   }
 }
 

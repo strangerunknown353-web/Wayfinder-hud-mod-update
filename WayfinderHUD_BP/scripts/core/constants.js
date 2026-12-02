@@ -10,10 +10,13 @@
 // tracks its own version independently (rather than one global "data
 // version") so a schema change in one feature never forces an unrelated
 // migration pass over another. storage/migrations.js reads these.
-export const DEATH_HISTORY_VERSION = 2; // v2 (Step 2): added `dimension` per entry
-export const SETTINGS_VERSION = 4; // v4 (2.0 Step 1): degrees, chunk, nether coords, light, session, time format, radar entries, arrival sound
-export const WAYPOINTS_VERSION = 2; // v2 (Step 3): added id, category, createdAtTick, optional link
+export const DEATH_HISTORY_VERSION = 3; // v3 (2.0 Step 2): id, cause, killer, day, real time
+export const SETTINGS_VERSION = 5; // v5 (2.0 Step 2): trail, beam, ETA, portals, nearby, death timer, sort
+//   v4 (2.0 Step 1): degrees, chunk, nether coords, light, session, time format, radar entries, arrival sound
+export const WAYPOINTS_VERSION = 3; // v3 (2.0 Step 2): color, icon, favorite, note, visits
 export const HOME_VERSION = 1; // v1 (Step 2): home became a JSON envelope with `dimension`
+export const PUBLIC_WAYPOINTS_VERSION = 1; // world-level shared waypoints (2.0 Step 2)
+export const ROUTE_VERSION = 1; // multi-stop routes (2.0 Step 2)
 
 // Addon version - shown in the menu/About screen and used by the onboarding
 // flow (player/onboarding.js) to send a one-time "updated" notice and a
@@ -42,7 +45,11 @@ export const KEYS = {
   activeTarget: "wayfinder:activeTarget",
   // 2.0: per-player onboarding state (see player/onboarding.js)
   lastSeenVersion: "wayfinder:lastSeenVersion",
-  guideBookVersion: "wayfinder:guideBookVersion"
+  guideBookVersion: "wayfinder:guideBookVersion",
+  // 2.0 Step 2
+  backPoint: "wayfinder:back", // player: last position before a teleport / dimension change
+  route: "wayfinder:route", // player: active multi-stop route
+  publicWaypoints: "wayfinder:public" // WORLD dynamic property: shared waypoints
 };
 
 // Overworld is used as the assumed dimension when migrating pre-Step-2 data
@@ -56,13 +63,69 @@ export const NETHER_DIMENSION = "minecraft:nether";
 // meaningfully more room. Centralized here so a future step (or a
 // server-configurable setting, per the Step 3 request) can change it in one
 // place - nothing else hardcodes this number.
-export const MAX_WAYPOINTS = 25;
+export const MAX_WAYPOINTS = 50; // 2.0: was 25
+export const MAX_WAYPOINT_NOTE_LENGTH = 60;
+export const MAX_PUBLIC_WAYPOINTS = 100; // world-wide
+export const MAX_ROUTE_STOPS = 12;
 export const MAX_WAYPOINT_NAME_LENGTH = 24;
 
 // Preset categories offered by the command/UI autocomplete. Storage itself
 // does not enforce this list (see storage/migrations.js) - any string is
 // preserved on load - so a future step can offer more without a migration.
-export const WAYPOINT_CATEGORIES = ["home", "village", "mine", "stronghold", "portal", "base", "farm", "other"];
+export const WAYPOINT_CATEGORIES = ["home", "village", "mine", "stronghold", "portal", "base", "farm", "spawner", "structure", "loot", "other"];
+
+// 2.0 Step 2: waypoint colours (Minecraft formatting codes) and icons.
+// Icons are restricted to glyphs from Unicode blocks Wayfinder already used
+// safely in 1.x (Geometric Shapes, Misc Symbols, Dingbats).
+export const WAYPOINT_COLORS = {
+  yellow: "§e",
+  gold: "§6",
+  red: "§c",
+  pink: "§d",
+  purple: "§5",
+  blue: "§9",
+  aqua: "§b",
+  green: "§a",
+  white: "§f",
+  gray: "§7"
+};
+export const WAYPOINT_ICONS = {
+  diamond: "◆",
+  star: "★",
+  circle: "●",
+  square: "■",
+  triangle: "▲",
+  heart: "♥",
+  spade: "♠",
+  club: "♣",
+  sun: "☀",
+  house: "⌂",
+  sparkle: "✦",
+  cross: "✚"
+};
+// Default look per category, used for new waypoints and for v2 -> v3 migration.
+export const CATEGORY_STYLE = {
+  home: { color: "green", icon: "house" },
+  village: { color: "gold", icon: "house" },
+  mine: { color: "gray", icon: "triangle" },
+  stronghold: { color: "purple", icon: "star" },
+  portal: { color: "pink", icon: "sparkle" },
+  base: { color: "aqua", icon: "square" },
+  farm: { color: "green", icon: "club" },
+  spawner: { color: "red", icon: "cross" },
+  structure: { color: "blue", icon: "star" },
+  loot: { color: "yellow", icon: "diamond" },
+  other: { color: "yellow", icon: "diamond" }
+};
+export const WAYPOINT_SORTS = ["nearest", "name", "newest", "category"];
+
+// Guide-trail particle styles (settings.trailStyle -> particle id).
+export const TRAIL_STYLES = {
+  sparkle: "minecraft:endrod",
+  flame: "minecraft:basic_flame_particle",
+  soul: "minecraft:blue_flame_particle",
+  happy: "minecraft:villager_happy"
+};
 export const DEFAULT_WAYPOINT_CATEGORY = "other";
 
 // Tiered update engine cadences (see core/updateEngine.js). Each tier only
@@ -81,7 +144,16 @@ export const TUNING = {
   radarMaxDistanceLimit: 128, // hard ceiling - see storage/migrations.js clamp
   radarMaxEntries: 2, // default; per-player configurable via settings.radarMaxEntries
   radarMaxEntriesLimit: 5,
-  maxDeathHistory: 5,
+  maxDeathHistory: 10, // 2.0: was 5
+  // 2.0 Step 2 navigation tuning
+  itemDespawnSeconds: 300, // dropped items despawn after 5 minutes (loaded chunks)
+  breadcrumbSpacing: 16, // blocks between breadcrumbs
+  breadcrumbMax: 64,
+  shareExpiryTicks: 20 * 60 * 5, // pending waypoint shares expire after 5 minutes
+  trailLength: 6, // particles per trail pulse
+  beamRange: 64, // horizontal blocks within which the target beam is drawn
+  nearbyWaypointRange: 96,
+  portalDedupeRadius: 16, // an existing portal waypoint this close is updated instead of duplicated
   // Radius (blocks, horizontal+vertical combined via 3D distance) within
   // which a player is considered to have "arrived" at their active target.
   arrivalRadius: 10,

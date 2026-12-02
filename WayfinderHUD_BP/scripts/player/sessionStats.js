@@ -12,13 +12,15 @@
 import { system } from "@minecraft/server";
 import { TUNING } from "../core/constants.js";
 import { formatMeters } from "../utilities/distance.js";
+import { recordBreadcrumb } from "../navigation/breadcrumbs.js";
+import { setBackPoint } from "../navigation/backPoint.js";
 
 const sessions = new Map(); // playerId -> { startTick, last, dimension, distance, topSpeed }
 
 function getSession(player) {
   let s = sessions.get(player.id);
   if (!s) {
-    s = { startTick: system.currentTick, last: null, dimension: null, distance: 0, topSpeed: 0 };
+    s = { startTick: system.currentTick, last: null, dimension: null, distance: 0, topSpeed: 0, speed: 0 };
     sessions.set(player.id, s);
   }
   return s;
@@ -37,16 +39,24 @@ export function sampleSession(player) {
       s.distance += step;
       const speed = step / (TUNING.mediumTicks / 20); // blocks/second
       if (speed > s.topSpeed) s.topSpeed = speed;
+      // 2.0 Step 2: smoothed current speed for target ETAs.
+      s.speed = s.speed * 0.5 + speed * 0.5;
+    } else {
+      // 2.0 Step 2: a same-dimension jump this large is a teleport - the
+      // spot we jumped FROM becomes the Back point.
+      setBackPoint(player, { x: s.last.x, y: s.last.y, z: s.last.z }, dim, "teleport");
+      s.speed = 0;
     }
   }
-  s.last = { x: loc.x, z: loc.z };
+  recordBreadcrumb(player);
+  s.last = { x: loc.x, y: loc.y, z: loc.z };
   s.dimension = dim;
 }
 
 export function getSessionSummary(player) {
   const s = getSession(player);
   const seconds = Math.floor((system.currentTick - s.startTick) / 20);
-  return { seconds, distance: Math.round(s.distance), topSpeed: s.topSpeed };
+  return { seconds, distance: Math.round(s.distance), topSpeed: s.topSpeed, speed: s.speed };
 }
 
 export function formatDuration(seconds) {
@@ -71,4 +81,9 @@ export function pruneOrphanedSessions(onlineIds) {
   for (const id of sessions.keys()) {
     if (!onlineIds.has(id)) sessions.delete(id);
   }
+}
+
+/** Smoothed horizontal speed (blocks/s) from the last few samples. */
+export function getCurrentSpeed(playerId) {
+  return sessions.get(playerId)?.speed ?? 0;
 }

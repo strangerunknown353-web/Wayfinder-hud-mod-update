@@ -31,10 +31,14 @@ import { getChunkLine } from "../utilities/chunk.js";
 import { getLightLine } from "../utilities/light.js";
 import { getLinkedCoordsLine } from "../utilities/netherConversion.js";
 import { getHome } from "../navigation/homeWaypoint.js";
-import { getDeathHistory } from "../navigation/deathHistory.js";
+import { getDeathHistory, despawnSecondsLeft } from "../navigation/deathHistory.js";
 import { getRadarLines } from "../navigation/radar.js";
-import { resolveActiveTarget, activeTargetKey, clearActiveTarget } from "../navigation/activeTarget.js";
-import { describeDistance, formatDistanceLine } from "../utilities/distance.js";
+import { getRawSelection, resolveSelection, activeTargetKey, clearActiveTarget, setActiveTarget, sameSelection } from "../navigation/activeTarget.js";
+import { getRoute, saveRoute, clearRoute } from "../navigation/route.js";
+import { recordVisit, findNearestWaypoint } from "../navigation/waypoints.js";
+import { getCurrentSpeed, formatDuration } from "../player/sessionStats.js";
+import { WAYPOINT_COLORS, WAYPOINT_ICONS } from "../core/constants.js";
+import { describeDistance, formatDistanceLine, formatMeters } from "../utilities/distance.js";
 import { getIcon } from "../utilities/symbols.js";
 import { getSessionLine } from "../player/sessionStats.js";
 import { cue } from "../utilities/feedback.js";
@@ -63,9 +67,47 @@ function compassLine(player, settings) {
 }
 
 /**
- * Arrival detection - unchanged semantics from 1.x (one notification on the
- * outside -> inside transition, reset on target change, never for
- * cross-dimension targets), plus 2.0 sound/particle feedback.
+ * 2.0 Step 2: what happens on arrival.
+ *   - waypoint targets: visit counter +1
+ *   - route active and this is the current stop: advance to the next stop
+ *     (or complete the route)
+ *   - otherwise: optional auto-clear (settings.arrivalAutoDeactivate)
+ * Returns true if the active target changed.
+ */
+function onArrive(player, cache, target, settings) {
+  const selection = getRawSelection(player);
+  if (target.kind === "waypoint" && target.id) recordVisit(player, target.id);
+
+  const route = getRoute(player);
+  if (route && sameSelection(route.stops[route.index], selection)) {
+    const nextIndex = route.index + 1;
+    if (nextIndex >= route.stops.length) {
+      clearRoute(player);
+      clearActiveTarget(player);
+      player.onScreenDisplay.setTitle("§6★", { subtitle: `§f${route.name} complete!`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      player.sendMessage(`${PREFIX}§6★ Route complete!§f All ${route.stops.length} stops visited.`);
+      cue(player, "routeDone");
+    } else {
+      saveRoute(player, { ...route, index: nextIndex });
+      setActiveTarget(player, route.stops[nextIndex]);
+      const next = resolveSelection(player, route.stops[nextIndex]);
+      player.sendMessage(`${PREFIX}Stop ${nextIndex}/${route.stops.length} reached. Next: §e${next ? next.label : "?"}`);
+      cue(player, "routeNext");
+    }
+    return true;
+  }
+
+  if (settings.arrivalAutoDeactivate) {
+    clearActiveTarget(player);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Arrival detection - one notification on the outside -> inside transition,
+ * reset on target change, never for cross-dimension targets. Retrace
+ * targets are excluded (each breadcrumb is consumed silently instead).
  */
 function checkArrival(player, cache, target, description, settings) {
   const key = activeTargetKey(target);
@@ -73,39 +115,80 @@ function checkArrival(player, cache, target, description, settings) {
     cache.arrival.key = key;
     cache.arrival.inRadius = false;
   }
-  if (!description || !description.sameDimension) {
+  if (!description || !description.sameDimension || target.kind === "retrace") {
     cache.arrival.inRadius = false;
-    return;
+    return false;
   }
   const nowInRadius = description.distance3d <= TUNING.arrivalRadius;
+  let changed = false;
   if (nowInRadius && !cache.arrival.inRadius) {
     safeRun(`hud:arrival:${player.id}`, () => {
-      player.sendMessage(`${PREFIX}§a✓ Arrived at ${target.label}`);
-      player.onScreenDisplay.setTitle("§a✓", { subtitle: `§fArrived at §e${target.label}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+      const plainLabel = target.label.replace(/§./g, "");
+      player.sendMessage(`${PREFIX}§a✓ Arrived at ${plainLabel}`);
+      player.onScreenDisplay.setTitle("§a✓", { subtitle: `§fArrived at §e${plainLabel}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
       if (settings.arrivalSound) cue(player, "arrive");
-      if (settings.arrivalAutoDeactivate) {
-        clearActiveTarget(player);
-        cache.lines.target = null;
-        cache.arrival.key = null;
-        cache.arrival.inRadius = false;
-      }
+      changed = onArrive(player, cache, target, settings);
     });
   }
   cache.arrival.inRadius = nowInRadius;
+  if (changed) {
+    cache.arrival.key = null;
+    cache.arrival.inRadius = false;
+  }
+  return changed;
+}
+
+function etaText(player, description, settings) {
+  if (!settings.showEta || !description || !description.sameDimension) return "";
+  const speed = getCurrentSpeed(player.id);
+  if (speed < 1.5 || description.horizontal < 20) return "";
+  return ` §8· §7${formatDuration(Math.round(description.horizontal / speed))}`;
 }
 
 function targetLine(player, settings, cache) {
-  const target = resolveActiveTarget(player);
-  cache.targetKind = target ? target.kind : null;
-  if (!target) {
+  const selection = getRawSelection(player);
+  let target = resolveSelection(player, selection);
+  if (!target && selection && selection.kind === "retrace") {
+    // Ran out of breadcrumbs: you're back where the trail starts.
+    clearActiveTarget(player);
+    player.sendMessage(`${PREFIX}You're back at the start of your trail.`);
+    cue(player, "arrive");
+  }
+  if (target) {
+    const description = describeDistance(player, target);
+    if (checkArrival(player, cache, target, description, settings)) {
+      target = resolveSelection(player, getRawSelection(player)); // route advanced or target cleared
+    }
+  } else {
     cache.arrival.key = null;
     cache.arrival.inRadius = false;
-    return null;
   }
+  cache.target = target;
+  cache.targetKind = target ? target.kind : null;
+  if (!target) return null;
+
   const description = describeDistance(player, target);
-  checkArrival(player, cache, target, description, settings);
-  if (cache.arrival.key === null) return null; // auto-deactivated just now
-  return formatDistanceLine(target.label, getIcon("target", settings.symbolStyle), "§e§l", description);
+  const route = getRoute(player);
+  const routePrefix = route && sameSelection(route.stops[route.index], getRawSelection(player)) ? `§6[${route.index + 1}/${route.stops.length}] ` : "";
+  const color = target.color ? WAYPOINT_COLORS[target.color] ?? "§e" : "§e";
+  const icon = target.waypointIcon && settings.symbolStyle !== "text" ? WAYPOINT_ICONS[target.waypointIcon] : getIcon("target", settings.symbolStyle);
+  let line = formatDistanceLine(target.label, icon, `${color}§l`, description);
+  if (!line) return null;
+  line = routePrefix + line + etaText(player, description, settings);
+  if (target.kind === "death" && settings.deathTimer) {
+    const left = despawnSecondsLeft(target.deathEntry);
+    if (left !== null) line += ` §c⌛${formatDuration(left)}`;
+  }
+  return line;
+}
+
+function nearbyLine(player, settings, cache) {
+  const exclude = cache.target && cache.target.kind === "waypoint" ? cache.target.id : null;
+  const wp = findNearestWaypoint(player, TUNING.nearbyWaypointRange, exclude);
+  if (!wp) return null;
+  const d = describeDistance(player, wp);
+  const icon = settings.symbolStyle === "text" ? "[WP]" : WAYPOINT_ICONS[wp.icon] ?? "◆";
+  return `§7Near: ${WAYPOINT_COLORS[wp.color] ?? "§e"}${icon} ${wp.name} §7${formatMeters(d.horizontal)} ${d.bearing.arrow}${d.bearing.label}`;
 }
 
 export const HUD_MODULES = [
@@ -120,6 +203,7 @@ export const HUD_MODULES = [
     enabled: (s) => s.waypoint,
     compute: targetLine,
     disable: (cache) => {
+      cache.target = null;
       cache.targetKind = null;
       cache.arrival.key = null;
       cache.arrival.inRadius = false;
@@ -141,9 +225,12 @@ export const HUD_MODULES = [
     compute: (p, s, cache) => {
       if (cache.targetKind === "death") return null; // already shown as the active target
       const deaths = getDeathHistory(p);
-      return formatDistanceLine("Death", getIcon("death", s.symbolStyle), "§c", describeDistance(p, deaths[0] ?? null));
+      const line = formatDistanceLine("Death", getIcon("death", s.symbolStyle), "§c", describeDistance(p, deaths[0] ?? null));
+      const left = s.deathTimer ? despawnSecondsLeft(deaths[0]) : null;
+      return line && left !== null ? `${line} §c⌛${formatDuration(left)}` : line;
     }
   },
+  { id: "nearby", tier: "medium", density: "secondary", enabled: (s) => s.nearbyWaypoint, compute: nearbyLine },
   { id: "biome", tier: "slow", density: "secondary", enabled: (s) => s.biome, compute: (p) => getBiomeLine(p) },
   { id: "light", tier: "medium", density: "extra", enabled: (s) => s.lightLevel, compute: (p) => getLightLine(p) },
   { id: "time", tier: "slow", density: "secondary", enabled: (s) => s.time, compute: (_p, s) => getTimeLine(s.symbolStyle, s.timeFormat) },

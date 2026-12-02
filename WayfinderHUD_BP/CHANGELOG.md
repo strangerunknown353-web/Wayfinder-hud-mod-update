@@ -1,5 +1,46 @@
 # Changelog
 
+## [2.0.0] (in progress), Step 2 of 5: Navigation 2.0
+
+### Added
+- **Particle guide trail** toward the active target: animated, only you can see it (`Player#spawnParticle`),
+  4 styles (sparkle, flame, soul flame, happy). Plus a **target beam**: a particle column at the target when within 64m.
+- **Waypoints v3**: limit raised 25 → 50; colour (10), icon (12), note, favourite (always listed first), visit counter.
+  New categories: spawner, structure, loot.
+- Waypoint manager rewrite: search by name/note, category filter, sort (nearest / name / newest / category),
+  full **Edit** screen (name, category, colour, icon, note, favourite, exact X/Y/Z, dimension, move-here).
+- **Sharing**: `/wayfinder:share <waypoint> <player>` or from the waypoint screen. The recipient gets a
+  chime and accepts/declines in `/wayfinder:inbox` (expires after 5 min, max 10 pending).
+- **Public waypoints** (world-wide): `/wayfinder:public [list|add|remove|goto]` + menu. Up to 100 per world.
+  Only the creator or an operator can remove one.
+- **Routes**: pick up to 12 stops (Home / waypoints / public). Wayfinder orders them nearest-first, shows
+  `[2/5]` on the HUD and advances automatically on arrival. `/wayfinder:route [skip|cancel|info]`.
+- **Back point**: saved automatically before teleports, portal trips and deaths. `/wayfinder:back`.
+- **Retrace steps**: session breadcrumb trail (every 16 blocks, last 64). `/wayfinder:target retrace`
+  walks you back the way you came.
+- **Bed / spawn point** target (`/wayfinder:target spawn`).
+- **Automatic portal waypoints**: Overworld↔Nether travel saves one linked "Portal N" waypoint (deduplicated
+  within 16 blocks; never fills a full list). Toggle in Settings → Navigation.
+- **Death history v3**: 10 deaths (was 5) with cause, killer, in-game day and a **5-minute item-despawn
+  countdown** on the HUD. New Death History menu: navigate to any death, save as waypoint, delete.
+- **ETA** on the target line while moving; nearest-waypoint HUD line (opt-in).
+- Target picker now includes Spawn, Back, Retrace and public waypoints. Main menu adds Inbox, Public
+  Waypoints, Routes and Death History.
+- Waypoint commands: `favorite <name>`, `near`. Target kinds: `back`, `spawn`, `retrace`, `public <name>`.
+- New sound/particle cues: share sent/received, route next/complete, portal saved, favourite, public added.
+
+### Fixed / improved
+- Waypoint ids are now guaranteed unique. An out-of-date id counter could give two waypoints the same id,
+  so navigating to one could resolve to the other.
+- Changing your target now updates the HUD within 0.5s (was up to 1.5s).
+- Feedback particles are now private (only you see them) on game versions that support it.
+- Arrival on a waypoint increments its visit count. Arrival titles strip formatting codes from labels.
+- Presets also keep trail, beam, ETA, death-timer, portal and sort preferences.
+
+### Storage
+- Settings v4 → v5, waypoints v2 → v3, death history v2 → v3: all additive and lazy, no data lost.
+- New keys: `wayfinder:back`, `wayfinder:route` (player), `wayfinder:public` (world).
+
 ## [2.0.0] (in progress), Step 1 of 5: core engine 2.0, main menu & feedback
 
 See `PLAN.md` at the repository root for the full five-step v2.0.0 roadmap.

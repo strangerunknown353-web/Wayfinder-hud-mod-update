@@ -12,6 +12,11 @@ import { runOnboarding } from "./onboarding.js";
 import { clearSession } from "./sessionStats.js";
 import { forgetCachedReads } from "../storage/dynamicProperties.js";
 import { cue } from "../utilities/feedback.js";
+import { handleDimensionChange } from "../navigation/portals.js";
+import { setBackPoint } from "../navigation/backPoint.js";
+import { describeCause } from "../navigation/deathHistory.js";
+import { clearBreadcrumbs } from "../navigation/breadcrumbs.js";
+import { clearInbox } from "../navigation/sharing.js";
 import { addDeathToHistory } from "../navigation/deathHistory.js";
 import { clearRuntimeState } from "./playerState.js";
 import { clearCache } from "./playerCache.js";
@@ -35,18 +40,38 @@ export function registerPlayerLifecycle() {
     clearCache(event.playerId);
     clearSettingsCache(event.playerId);
     clearSession(event.playerId);
+    clearBreadcrumbs(event.playerId);
+    clearInbox(event.playerId);
     forgetCachedReads(event.playerId);
   });
+
+  // 2.0 Step 2: Back point + automatic linked portal waypoints.
+  if (world.afterEvents.playerDimensionChange) {
+    world.afterEvents.playerDimensionChange.subscribe((event) => {
+      handleDimensionChange(event.player, event.fromDimension.id, event.fromLocation, event.toDimension.id, event.toLocation);
+    });
+  }
 
   world.afterEvents.entityDie.subscribe((event) => {
     const entity = event.deadEntity;
     if (!entity || entity.typeId !== "minecraft:player") return;
 
     safeRun(`lifecycle:death:${entity.id}`, () => {
-      addDeathToHistory(entity, entity.location, entity.dimension.id);
+      // 2.0 Step 2: record cause + killer with the death.
+      const source = event.damageSource;
+      const meta = {
+        cause: source && typeof source.cause === "string" ? source.cause : undefined,
+        killer: safeRun("death:killer", () => {
+          const killer = source?.damagingEntity;
+          if (!killer) return undefined;
+          return killer.typeId === "minecraft:player" ? killer.name : killer.typeId;
+        })
+      };
+      const entry = addDeathToHistory(entity, entity.location, entity.dimension.id, meta);
+      setBackPoint(entity, entity.location, entity.dimension.id, "death");
       const d = entity.location;
       entity.sendMessage(
-        `${PREFIX}Death location saved: §f${Math.floor(d.x)}, ${Math.floor(d.y)}, ${Math.floor(d.z)}§f - type §e/wayfinder:target death§f to navigate back.`
+        `${PREFIX}§c${describeCause(entry)}§f at §f${Math.floor(d.x)}, ${Math.floor(d.y)}, ${Math.floor(d.z)}§f. Items despawn in ~5 min - §e/wayfinder:target death§f to go back.`
       );
       cue(entity, "death");
     });

@@ -23,7 +23,15 @@ import {
   DEFAULT_UPDATE_PROFILE,
   UPDATE_PROFILES,
   TIME_FORMATS,
-  DEFAULT_TIME_FORMAT
+  DEFAULT_TIME_FORMAT,
+  MAX_WAYPOINT_NOTE_LENGTH,
+  WAYPOINT_COLORS,
+  WAYPOINT_ICONS,
+  CATEGORY_STYLE,
+  WAYPOINT_SORTS,
+  TRAIL_STYLES,
+  PUBLIC_WAYPOINTS_VERSION,
+  MAX_PUBLIC_WAYPOINTS
 } from "../core/constants.js";
 import { isValidVector3 } from "./dynamicProperties.js";
 
@@ -58,12 +66,23 @@ export function migrateDeathHistory(parsed) {
     return { v: DEATH_HISTORY_VERSION, entries: [] };
   }
 
-  const entries = rawEntries.filter(isValidVector3).map((p) => ({
-    x: p.x,
-    y: p.y,
-    z: p.z,
-    dimension: isValidDimensionId(p.dimension) ? p.dimension : DEFAULT_DIMENSION
-  }));
+  // v3 (2.0 Step 2) adds optional metadata. Older entries get a
+  // deterministic id from their position and no cause/day/time, which the
+  // UI shows as "unknown" rather than inventing values.
+  const entries = rawEntries.filter(isValidVector3).map((p) => {
+    const entry = {
+      id: typeof p.id === "string" && p.id.length > 0 ? p.id : `d_${Math.floor(p.x)}_${Math.floor(p.y)}_${Math.floor(p.z)}`,
+      x: p.x,
+      y: p.y,
+      z: p.z,
+      dimension: isValidDimensionId(p.dimension) ? p.dimension : DEFAULT_DIMENSION
+    };
+    if (typeof p.cause === "string" && p.cause.length > 0) entry.cause = p.cause.slice(0, 40);
+    if (typeof p.killer === "string" && p.killer.length > 0) entry.killer = p.killer.slice(0, 60);
+    if (Number.isFinite(p.day)) entry.day = p.day;
+    if (Number.isFinite(p.time)) entry.time = p.time;
+    return entry;
+  });
 
   return { v: DEATH_HISTORY_VERSION, entries };
 }
@@ -93,6 +112,15 @@ const DEFAULT_SETTINGS = {
   lightLevel: false, // light level at the player's feet, with a mob-spawn warning at 0
   sessionStats: false, // session play time + distance travelled
   arrivalSound: true, // play a chime on arrival at the active target
+  // --- 2.0 Step 2 additions ---
+  guideTrail: true, // animated particle trail toward the active target (only you see it)
+  trailStyle: "sparkle", // key of TRAIL_STYLES
+  targetBeam: true, // particle beam at the target when within TUNING.beamRange
+  showEta: true, // ETA on the target line while moving
+  deathTimer: true, // item-despawn countdown on the death line
+  autoPortals: true, // auto-save linked portal waypoints on Overworld <-> Nether travel
+  nearbyWaypoint: false, // HUD line: your nearest waypoint (other than the target)
+  waypointSort: "nearest", // waypoint menu order
   sounds: true, // feedback sounds for actions (utilities/feedback.js) - heard only by you
   particles: true, // short particle bursts for actions (arrival, set home, new waypoint)
   timeFormat: DEFAULT_TIME_FORMAT, // "24h" | "12h"
@@ -129,6 +157,12 @@ export const BOOLEAN_SETTING_KEYS = [
   "death",
   "waypoint",
   "arrivalSound",
+  "guideTrail",
+  "targetBeam",
+  "showEta",
+  "deathTimer",
+  "autoPortals",
+  "nearbyWaypoint",
   "sounds",
   "particles",
   "radar",
@@ -178,6 +212,8 @@ export function migrateSettings(parsed) {
   result.symbolStyle = source.symbolStyle === "text" ? "text" : "icons";
   result.density = DENSITY_LEVELS.includes(source.density) ? source.density : DEFAULT_DENSITY;
   result.updateProfile = Object.keys(UPDATE_PROFILES).includes(source.updateProfile) ? source.updateProfile : DEFAULT_UPDATE_PROFILE;
+  result.trailStyle = Object.keys(TRAIL_STYLES).includes(source.trailStyle) ? source.trailStyle : DEFAULT_SETTINGS.trailStyle;
+  result.waypointSort = WAYPOINT_SORTS.includes(source.waypointSort) ? source.waypointSort : DEFAULT_SETTINGS.waypointSort;
   result.timeFormat = TIME_FORMATS.includes(source.timeFormat) ? source.timeFormat : DEFAULT_TIME_FORMAT;
 
   result.radarMaxEntries = Number.isFinite(source.radarMaxEntries)
@@ -234,6 +270,14 @@ export function migrateWaypoints(parsed) {
         category: typeof entry.category === "string" && entry.category.length > 0 ? entry.category : DEFAULT_WAYPOINT_CATEGORY,
         createdAtTick: Number.isFinite(entry.createdAtTick) ? entry.createdAtTick : 0
       };
+      // v3 (2.0 Step 2): look + organisation fields, defaulted per category.
+      const style = CATEGORY_STYLE[waypoint.category] ?? CATEGORY_STYLE.other;
+      waypoint.color = typeof entry.color === "string" && entry.color in WAYPOINT_COLORS ? entry.color : style.color;
+      waypoint.icon = typeof entry.icon === "string" && entry.icon in WAYPOINT_ICONS ? entry.icon : style.icon;
+      waypoint.favorite = entry.favorite === true;
+      waypoint.note = typeof entry.note === "string" ? entry.note.slice(0, MAX_WAYPOINT_NOTE_LENGTH) : "";
+      waypoint.visits = Number.isFinite(entry.visits) && entry.visits > 0 ? Math.floor(entry.visits) : 0;
+      if (Number.isFinite(entry.createdAt)) waypoint.createdAt = entry.createdAt;
       // Optional portal link: {x, y, z, dimension} for the "other side."
       if (entry.link && isValidVector3(entry.link) && isValidDimensionId(entry.link.dimension)) {
         waypoint.link = { x: entry.link.x, y: entry.link.y, z: entry.link.z, dimension: entry.link.dimension };
@@ -242,4 +286,26 @@ export function migrateWaypoints(parsed) {
     });
 
   return { v: WAYPOINTS_VERSION, entries };
+}
+
+/**
+ * 2.0 Step 2: world-level public waypoints.
+ *   { v: 1, seq, entries: [{ id, name, x, y, z, dimension, category, color, icon, note, owner, ownerId, createdAt }] }
+ * Reuses the waypoint migration for the shared fields, then validates the
+ * owner fields individually.
+ */
+export function migratePublicWaypoints(parsed) {
+  const source = parsed && typeof parsed === "object" ? parsed : {};
+  const base = migrateWaypoints({ entries: Array.isArray(source.entries) ? source.entries : [] }).entries;
+  const rawById = new Map((Array.isArray(source.entries) ? source.entries : []).filter((e) => e && typeof e.id === "string").map((e) => [e.id, e]));
+  const entries = base.slice(0, MAX_PUBLIC_WAYPOINTS).map((wp) => {
+    const raw = rawById.get(wp.id) ?? {};
+    return {
+      ...wp,
+      owner: typeof raw.owner === "string" ? raw.owner.slice(0, 32) : "Unknown",
+      ownerId: typeof raw.ownerId === "string" ? raw.ownerId : ""
+    };
+  });
+  const seq = Number.isFinite(source.seq) ? Math.floor(source.seq) : entries.length;
+  return { v: PUBLIC_WAYPOINTS_VERSION, seq, entries };
 }

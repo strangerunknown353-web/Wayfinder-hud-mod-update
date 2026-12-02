@@ -3,6 +3,11 @@ import { system, CustomCommandParamType, CustomCommandStatus } from "@minecraft/
 import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
 import { setActiveTargetHome, setActiveTargetWaypointById, setActiveTargetDeath, clearActiveTarget, resolveActiveTarget } from "../navigation/activeTarget.js";
 import { findWaypoint } from "../navigation/waypoints.js";
+import { setActiveTarget, getSpawnPoint } from "../navigation/activeTarget.js";
+import { getBackPoint } from "../navigation/backPoint.js";
+import { breadcrumbCount } from "../navigation/breadcrumbs.js";
+import { findPublicByName } from "../navigation/publicWaypoints.js";
+import { markDirty } from "../player/playerCache.js";
 import { getHome } from "../navigation/homeWaypoint.js";
 import { getDeathHistory } from "../navigation/deathHistory.js";
 import { describeDistance, formatDistanceDetail } from "../utilities/distance.js";
@@ -15,7 +20,7 @@ import { cue } from "../utilities/feedback.js";
 const ENUM_NAME = "wayfinder:targetKind";
 
 export function registerTargetEnum(customCommandRegistry) {
-  customCommandRegistry.registerEnum(ENUM_NAME, ["home", "waypoint", "death", "clear"]);
+  customCommandRegistry.registerEnum(ENUM_NAME, ["home", "waypoint", "death", "clear", "back", "spawn", "retrace", "public"]);
 }
 
 export function registerTargetCommand(customCommandRegistry) {
@@ -23,7 +28,7 @@ export function registerTargetCommand(customCommandRegistry) {
     {
       ...PLAYER_COMMAND_BASE,
       name: "wayfinder:target",
-      description: "View your active navigation target, or set it to home, a named waypoint, your last death, or clear it.",
+      description: "View or set your navigation target: home, waypoint <name>, death, back, spawn, retrace, public <name>, clear.",
       mandatoryParameters: [],
       optionalParameters: [
         { name: "kind", type: CustomCommandParamType.Enum, enumName: ENUM_NAME },
@@ -68,6 +73,37 @@ export function registerTargetCommand(customCommandRegistry) {
             }
             setActiveTargetDeath(player);
             player.sendMessage(`${PREFIX}Active target set to your last death. This automatically tracks your MOST RECENT death if you die again.`);
+            cue(player, "targetSet");
+            return;
+          }
+
+          // 2.0 Step 2 kinds
+          const simple = {
+            back: [() => getBackPoint(player), "No Back point yet - it's saved when you teleport, use a portal or die.", "your Back point"],
+            spawn: [() => getSpawnPoint(player), "No bed/spawn point found.", "your spawn point"],
+            retrace: [() => breadcrumbCount(player.id) > 1, "No breadcrumb trail yet this session - walk around first.", "your breadcrumb trail"]
+          };
+          if (simple[kind]) {
+            const [check, missing, label] = simple[kind];
+            if (!check()) {
+              player.sendMessage(`${PREFIX}${missing}`);
+              return;
+            }
+            setActiveTarget(player, { kind });
+            markDirty(player.id);
+            player.sendMessage(`${PREFIX}Now navigating to ${label}.`);
+            cue(player, "targetSet");
+            return;
+          }
+          if (kind === "public") {
+            const wp = name ? findPublicByName(name) : undefined;
+            if (!wp) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:target public <name>§f - see §e/wayfinder:public list`);
+              return;
+            }
+            setActiveTarget(player, { kind: "public", id: wp.id });
+            markDirty(player.id);
+            player.sendMessage(`${PREFIX}Now navigating to public waypoint "${wp.name}".`);
             cue(player, "targetSet");
             return;
           }
