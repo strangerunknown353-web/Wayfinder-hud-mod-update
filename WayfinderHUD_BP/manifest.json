@@ -2,12 +2,12 @@
   "format_version": 2,
   "header": {
     "name": "Wayfinder HUD 2.0",
-    "description": "Private per-player HUD & navigation: main menu, 50 waypoints, particle guide trail, routes, sharing, public waypoints, Back/retrace, auto portals, death history, radar, presets, sounds & effects. v2.0.0",
+    "description": "Private per-player HUD & navigation: main menu, 50 waypoints, particle guide trail, routes, sharing, public waypoints, Back/retrace, auto portals, death history, radar, presets, sounds & effects. v2.0.1",
     "uuid": "d0763983-650a-475b-8d8a-e9b93eea4c3a",
     "version": [
       2,
       0,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -23,7 +23,7 @@
       "version": [
         2,
         0,
-        0
+        1
       ],
       "entry": "scripts/main.js"
     }
@@ -42,7 +42,7 @@
       "version": [
         2,
         0,
-        0
+        1
       ]
     }
   ],

@@ -1,8 +1,8 @@
-import { H, Player, system } from "@minecraft/server";
+import { H, makeRegistry, Player, system } from "@minecraft/server";
 import { UI } from "@minecraft/server-ui";
 import assert from "node:assert";
 await import("./scripts/main.js");
-const reg = { registerCommand(def, fn) { H.commands[def.name] = { def, fn }; }, registerEnum(n, v) { H.enums[n] = v; } };
+const reg = makeRegistry();
 H.subs.startup[0]({ customCommandRegistry: reg });
 console.log("commands:", Object.keys(H.commands).length, Object.keys(H.commands).join(" "));
 const alice = new Player("Alice", "a1"); const bob = new Player("Bob", "b1");

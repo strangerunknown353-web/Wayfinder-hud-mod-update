@@ -1,8 +1,8 @@
 // Produces real HUD text (via the actual add-on code + mocks) for tools/make_promo.py.
-import { H, Player, system } from "@minecraft/server";
+import { H, makeRegistry, Player, system } from "@minecraft/server";
 import { writeFileSync } from "node:fs";
 await import("./scripts/main.js");
-const reg = { registerCommand(def, fn) { H.commands[def.name] = { def, fn }; }, registerEnum() {} };
+const reg = makeRegistry();
 H.subs.startup[0]({ customCommandRegistry: reg, itemComponentRegistry: { registerCustomComponent() {} } });
 const a = new Player("Steve", "p1"); H.players.push(a); H.subs.worldLoad[0]();
 const tick = (n = 1) => { for (let i = 0; i < n; i++) { system.currentTick += 10; for (const iv of H.intervals) if (system.currentTick % iv.t === 0) iv.fn(); } };

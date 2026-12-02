@@ -43,6 +43,10 @@ export function getWeatherLine(player) {
   return safeRun(
     `environment:weather:${player.id}`,
     () => {
+      // 2.0.1: getWeather() is a pre-release API that some game versions don't
+      // expose. Feature-detect instead of calling it (2.0.0 logged a warning
+      // every 3s on those versions); the weather line simply hides.
+      if (typeof player.dimension.getWeather !== "function") return null;
       const weather = player.dimension.getWeather();
       const label = WEATHER_LABELS[weather] ?? String(weather);
       const color = label === "Thunder" ? "§5" : label === "Rain" ? "§9" : "§f";

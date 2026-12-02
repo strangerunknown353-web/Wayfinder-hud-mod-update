@@ -31,7 +31,7 @@ export function registerTargetCommand(customCommandRegistry) {
       description: "View or set your navigation target: home, waypoint <name>, death, back, spawn, retrace, public <name>, clear.",
       mandatoryParameters: [],
       optionalParameters: [
-        { name: "kind", type: CustomCommandParamType.Enum, enumName: ENUM_NAME },
+        { name: ENUM_NAME, type: CustomCommandParamType.Enum, enumName: ENUM_NAME },
         { name: "name", type: CustomCommandParamType.String }
       ]
     },

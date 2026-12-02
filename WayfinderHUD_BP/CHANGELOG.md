@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.0.1]: in-game fixes
+
+Fixes for problems found when testing 2.0.0 in game.
+
+- **Most commands didn't exist.** Newer Minecraft versions treat an enum parameter's `name` as the
+  enum's ID, so registration failed at `/wayfinder:death` with "unknown enums [action]". Every command
+  registered after it (`menu`, `waypoint`, `target`, `settings`, `style`, `preset`, `admin`, …) and the
+  item components were skipped. All enum parameters are now named after their enum, and every
+  registration is isolated so one failure can never take the others down again.
+- **HUD panels were empty boxes in the corners, and the HUD stayed above the hotbar.** The panels read
+  an action-bar UI binding that the game doesn't expose. The HUD now travels on the title channel
+  (`#hud_title_text_string`, the binding the vanilla title display uses) with plain-ASCII markers
+  (`_wf1_` …). The vanilla title is hidden while a Wayfinder marker is present, so the HUD never shows as a
+  big centred title. Arrival / route / milestone notifications move to the action bar for panel users.
+- **Top-left panel no longer covers the vanilla coordinates.** When the world shows coordinates or
+  days played, the panel automatically sits below them.
+- **Weather warning spam** (`environment:weather: not a function` every 3s): `Dimension#getWeather` is
+  now feature-detected. The weather line simply hides on versions without it.
+- Version bumped to 2.0.1 so Minecraft accepts the updated packs over 2.0.0.
+- The test suite now enforces the game's real command-registration rules. It reproduces the 2.0.0 error
+  exactly (4 of 25 commands registered) and passes with the fix (25 of 25).
+
 ## [2.0.0]: the big update
 
 v2.0.0 was built in five steps (below, newest first). In short: a new resource pack (HUD panels, themes,

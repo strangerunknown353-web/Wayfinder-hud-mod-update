@@ -1,4 +1,4 @@
-import { H, Player, system } from "@minecraft/server";
+import { H, makeRegistry, Player, system } from "@minecraft/server";
 await import("./scripts/main.js");
 const p = new Player("W","w1"); H.players.push(p); H.subs.worldLoad[0]();
 for (let i=0;i<20;i++){ system.currentTick += 20; p.location = { x: 100 + i*5, y: 70, z: 0 }; for (const iv of H.intervals) if (iv.t===20) iv.fn(); }

@@ -1,7 +1,7 @@
-import { H, Player, system, world } from "@minecraft/server";
+import { H, makeRegistry, Player, system, world } from "@minecraft/server";
 import { UI } from "@minecraft/server-ui";
 await import("./scripts/main.js");
-const reg = { registerCommand(def, fn) { H.commands[def.name] = { def, fn }; }, registerEnum() {} };
+const reg = makeRegistry();
 H.subs.startup[0]({ customCommandRegistry: reg, itemComponentRegistry: { registerCustomComponent() {} } });
 const op = new Player("Op", "o1"); op.op = true; const a = new Player("Alice", "a1"); const b = new Player("Bob", "b1");
 b.location = { x: 120, y: 70, z: -40 };

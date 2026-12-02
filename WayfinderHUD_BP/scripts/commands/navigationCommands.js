@@ -63,7 +63,7 @@ export function registerNavigationCommands(registry) {
       ...PLAYER_COMMAND_BASE,
       name: "wayfinder:route",
       description: "Plan or control a multi-stop route: skip, cancel, info. No arguments opens the route menu.",
-      optionalParameters: [{ name: "action", type: CustomCommandParamType.Enum, enumName: ROUTE_ENUM }]
+      optionalParameters: [{ name: ROUTE_ENUM, type: CustomCommandParamType.Enum, enumName: ROUTE_ENUM }]
     },
     (origin, action) => {
       const player = getCommandPlayer(origin);
@@ -92,7 +92,7 @@ export function registerNavigationCommands(registry) {
       name: "wayfinder:public",
       description: "World-wide public waypoints: list, add <name>, remove <name>, goto <name>. No arguments opens the menu.",
       optionalParameters: [
-        { name: "action", type: CustomCommandParamType.Enum, enumName: PUBLIC_ENUM },
+        { name: PUBLIC_ENUM, type: CustomCommandParamType.Enum, enumName: PUBLIC_ENUM },
         { name: "name", type: CustomCommandParamType.String }
       ]
     },

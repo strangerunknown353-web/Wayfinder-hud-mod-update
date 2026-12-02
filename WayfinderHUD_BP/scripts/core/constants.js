@@ -23,8 +23,8 @@ export const ROUTE_VERSION = 1; // multi-stop routes (2.0 Step 2)
 // Addon version - shown in the menu/About screen and used by the onboarding
 // flow (player/onboarding.js) to send a one-time "updated" notice and a
 // refreshed guide book to returning players.
-export const ADDON_VERSION = "2.0.0";
-export const ADDON_VERSION_CODE = 20000; // major*10000 + minor*100 + patch
+export const ADDON_VERSION = "2.0.1";
+export const ADDON_VERSION_CODE = 20001; // major*10000 + minor*100 + patch
 export const GUIDE_BOOK_VERSION = 2; // bump whenever the guide book's pages change
 
 // Legacy scoreboard objective id used by Wayfinder HUD v1.1.0 and earlier.
@@ -210,19 +210,24 @@ export const DEFAULT_DENSITY = "normal";
 
 export const HUD_PRESETS = ["minimal", "explorer", "survival", "navigator", "builder", "full"];
 
-// 2.0 Step 3: where the HUD is drawn. "actionbar" is the vanilla spot above
-// the hotbar; the others are panels drawn by the Wayfinder resource pack
-// (ui/hud_screen.json). Each panel position is selected by an invisible
-// marker of formatting codes at the start of the action bar text. Without
-// the resource pack the markers render as nothing and the HUD simply
-// appears in the vanilla action bar, so a missing RP degrades gracefully.
+// Where the HUD is drawn. "actionbar" is the vanilla spot above the hotbar.
+// The panel positions are drawn by the Wayfinder resource pack
+// (ui/hud_screen.json) from the TITLE text: the HUD is sent as a title that
+// starts with a plain-ASCII marker naming the panel, the matching panel
+// shows it, and the vanilla title is hidden while a marker is present.
+// 2.0.1: 2.0.0 read the action-bar text instead, but the game exposes no UI
+// binding for it, so the panels drew empty. #hud_title_text_string is the
+// binding the vanilla title display itself uses.
 export const HUD_POSITIONS = {
   actionbar: "",
-  top_left: "§0§0§1§r",
-  top_right: "§0§0§2§r",
-  middle_left: "§0§0§3§r",
-  middle_right: "§0§0§4§r"
+  top_left: "_wf1_",
+  top_right: "_wf2_",
+  middle_left: "_wf3_",
+  middle_right: "_wf4_"
 };
+// Used automatically instead of top_left when the world shows the vanilla
+// coordinates / days-played readout, which occupies the top-left corner.
+export const TOP_LEFT_LOW_MARKER = "_wf5_";
 export const DEFAULT_HUD_POSITION = "top_left";
 
 // 2.0 Step 3: colour themes - a remap of Minecraft colour codes applied to

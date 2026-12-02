@@ -25,7 +25,7 @@ export function registerDeathCommands(customCommandRegistry) {
       description: "Chat readout of your most recent death - or 'save' it as a waypoint, or 'clear' your death history.",
       mandatoryParameters: [],
       optionalParameters: [
-        { name: "action", type: CustomCommandParamType.Enum, enumName: ACTION_ENUM },
+        { name: ACTION_ENUM, type: CustomCommandParamType.Enum, enumName: ACTION_ENUM },
         { name: "name", type: CustomCommandParamType.String }
       ]
     },

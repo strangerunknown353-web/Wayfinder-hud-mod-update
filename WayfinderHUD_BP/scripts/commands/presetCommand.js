@@ -7,7 +7,7 @@ import { HUD_PRESETS, PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
 import { cue } from "../utilities/feedback.js";
 
-const ENUM_NAME = "wayfinder:preset";
+const ENUM_NAME = "wayfinder:presetName";
 
 export function registerPresetEnum(customCommandRegistry) {
   customCommandRegistry.registerEnum(ENUM_NAME, HUD_PRESETS);
@@ -20,7 +20,7 @@ export function registerPresetCommand(customCommandRegistry) {
       name: "wayfinder:preset",
       description: "Apply a ready-made HUD layout: minimal, explorer, survival, navigator, builder, or full.",
       mandatoryParameters: [],
-      optionalParameters: [{ name: "name", type: CustomCommandParamType.Enum, enumName: ENUM_NAME }]
+      optionalParameters: [{ name: ENUM_NAME, type: CustomCommandParamType.Enum, enumName: ENUM_NAME }]
     },
     (origin, name) => {
       const player = getCommandPlayer(origin);

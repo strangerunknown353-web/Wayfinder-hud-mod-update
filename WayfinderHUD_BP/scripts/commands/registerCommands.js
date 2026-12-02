@@ -26,29 +26,40 @@ import { registerRadarDistanceCommand } from "./radarDistanceCommand.js";
 import { registerMenuCommands } from "./menuCommand.js";
 import { registerNavigationEnums, registerNavigationCommands } from "./navigationCommands.js";
 
-export function registerAllCommands(customCommandRegistry) {
-  // Enums first - every command below that uses an Enum parameter depends on
-  // its enum already existing in the registry.
-  registerWaypointEnum(customCommandRegistry);
-  registerTargetEnum(customCommandRegistry);
-  registerSettingsEnum(customCommandRegistry);
-  registerStyleEnums(customCommandRegistry);
-  registerDeathEnum(customCommandRegistry);
-  registerPresetEnum(customCommandRegistry);
-  registerNavigationEnums(customCommandRegistry);
+/**
+ * 2.0.1: every enum/command registration is isolated. In 2.0.0 one
+ * registration error (an enum parameter rejected by a newer game version)
+ * threw out of this function and silently skipped every command registered
+ * after it - and the item components registered after that.
+ */
+function safeRegister(label, fn) {
+  try {
+    fn();
+  } catch (err) {
+    console.warn(`[Wayfinder] Could not register ${label}: ${err && err.message ? err.message : err}`);
+  }
+}
 
-  registerMapCommand(customCommandRegistry);
-  registerHomeCommands(customCommandRegistry);
-  registerDeathCommands(customCommandRegistry);
-  registerResetCommand(customCommandRegistry);
-  registerAdminCommands(customCommandRegistry);
-  registerWaypointCommand(customCommandRegistry);
-  registerWaypointRenameCommand(customCommandRegistry);
-  registerTargetCommand(customCommandRegistry);
-  registerSettingsCommand(customCommandRegistry);
-  registerStyleCommand(customCommandRegistry);
-  registerPresetCommand(customCommandRegistry);
-  registerRadarDistanceCommand(customCommandRegistry);
-  registerMenuCommands(customCommandRegistry);
-  registerNavigationCommands(customCommandRegistry);
+export function registerAllCommands(customCommandRegistry) {
+  safeRegister("registerWaypointEnum", () => registerWaypointEnum(customCommandRegistry));
+  safeRegister("registerTargetEnum", () => registerTargetEnum(customCommandRegistry));
+  safeRegister("registerSettingsEnum", () => registerSettingsEnum(customCommandRegistry));
+  safeRegister("registerStyleEnums", () => registerStyleEnums(customCommandRegistry));
+  safeRegister("registerDeathEnum", () => registerDeathEnum(customCommandRegistry));
+  safeRegister("registerPresetEnum", () => registerPresetEnum(customCommandRegistry));
+  safeRegister("registerNavigationEnums", () => registerNavigationEnums(customCommandRegistry));
+  safeRegister("registerMapCommand", () => registerMapCommand(customCommandRegistry));
+  safeRegister("registerHomeCommands", () => registerHomeCommands(customCommandRegistry));
+  safeRegister("registerDeathCommands", () => registerDeathCommands(customCommandRegistry));
+  safeRegister("registerResetCommand", () => registerResetCommand(customCommandRegistry));
+  safeRegister("registerAdminCommands", () => registerAdminCommands(customCommandRegistry));
+  safeRegister("registerWaypointCommand", () => registerWaypointCommand(customCommandRegistry));
+  safeRegister("registerWaypointRenameCommand", () => registerWaypointRenameCommand(customCommandRegistry));
+  safeRegister("registerTargetCommand", () => registerTargetCommand(customCommandRegistry));
+  safeRegister("registerSettingsCommand", () => registerSettingsCommand(customCommandRegistry));
+  safeRegister("registerStyleCommand", () => registerStyleCommand(customCommandRegistry));
+  safeRegister("registerPresetCommand", () => registerPresetCommand(customCommandRegistry));
+  safeRegister("registerRadarDistanceCommand", () => registerRadarDistanceCommand(customCommandRegistry));
+  safeRegister("registerMenuCommands", () => registerMenuCommands(customCommandRegistry));
+  safeRegister("registerNavigationCommands", () => registerNavigationCommands(customCommandRegistry));
 }

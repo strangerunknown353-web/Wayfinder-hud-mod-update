@@ -1,7 +1,7 @@
-import { H, Player, system } from "@minecraft/server";
+import { H, makeRegistry, Player, system } from "@minecraft/server";
 import { UI } from "@minecraft/server-ui";
 await import("./scripts/main.js");
-const reg = { registerCommand(def, fn) { H.commands[def.name] = { def, fn }; }, registerEnum() {} };
+const reg = makeRegistry();
 const comps = {};
 H.subs.startup[0]({ customCommandRegistry: reg, itemComponentRegistry: { registerCustomComponent(id, c) { comps[id] = c; } } });
 console.log("item components:", Object.keys(comps).join(", "), "| commands:", Object.keys(H.commands).length);

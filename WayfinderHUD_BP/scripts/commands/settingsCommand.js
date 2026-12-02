@@ -48,7 +48,7 @@ export function registerSettingsCommand(customCommandRegistry) {
       description: "Open the settings menu. Or use 'list', or <key> <true|false> for the text path.",
       mandatoryParameters: [],
       optionalParameters: [
-        { name: "key", type: CustomCommandParamType.Enum, enumName: ENUM_NAME },
+        { name: ENUM_NAME, type: CustomCommandParamType.Enum, enumName: ENUM_NAME },
         { name: "value", type: CustomCommandParamType.Boolean }
       ]
     },

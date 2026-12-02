@@ -32,7 +32,7 @@ export class Player {
     this.location = { x: 100.5, y: 70, z: -40.2 }; this.rot = { x: 0, y: 30 }; this.isValid = true;
     this.dimension = { id: "minecraft:overworld", getBiome: () => ({ id: "minecraft:cherry_grove" }), getPlayers: () => H.players,
       getLightLevel: () => 0, getEntities: (q) => (q.families ? (this.mobs ?? []) : []), getSkyLightLevel: () => 15, getWeather: () => "Rain", spawnParticle: () => { this.particles = (this.particles||0)+1; }, spawnItem() {} };
-    this.onScreenDisplay = { setActionBar: (t) => this.actionbar.push(t), setTitle: (t, o) => this.titles.push([t, o]) };
+    this.onScreenDisplay = { setActionBar: (t) => this.actionbar.push(t), setTitle: (t, o) => { this.titles.push([t, o]); if (/^_wf\d_/.test(t)) this.actionbar.push(t.replace(/^_wf\d_/, '')); } };
     this.level = 5; this.xpEarnedAtCurrentLevel = 1; this.totalXpNeededForNextLevel = 10;
     this.isOnGround = true;
   }
@@ -56,4 +56,27 @@ export class Player {
     if (t === "equippable") return { totalArmor: 7, getEquipment: () => this.held, setEquipment: (slot, item) => { this.held = item; } };
     return undefined;
   }
+}
+
+/**
+ * Command registry that enforces the real game's rules (added in 2.0.1 after
+ * a registration bug only showed up in-game): enums must be registered
+ * before use, and an Enum parameter's `name` must be a registered enum name.
+ */
+export function makeRegistry() {
+  const enums = new Set();
+  return {
+    registerEnum(name, values) {
+      if (!/^[a-z0-9_]+:[A-Za-z0-9_]+$/.test(name)) throw new Error(`bad enum name ${name}`);
+      enums.add(name);
+      H.enums[name] = values;
+    },
+    registerCommand(def, fn) {
+      if (H.commands[def.name]) throw new Error(`duplicate command ${def.name}`);
+      const params = [...(def.mandatoryParameters ?? []), ...(def.optionalParameters ?? [])];
+      const unknown = params.filter((p) => p.type === "enum" && !enums.has(p.name)).map((p) => p.name);
+      if (unknown.length) throw new Error(`CustomCommandError: Custom Command depends on one or more unknown enums [${unknown.join(", ")}].`);
+      H.commands[def.name] = { def, fn };
+    }
+  };
 }

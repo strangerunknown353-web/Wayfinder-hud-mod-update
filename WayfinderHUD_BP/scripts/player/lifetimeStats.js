@@ -18,6 +18,7 @@ import { readJSON, writeJSON } from "../storage/dynamicProperties.js";
 import { getSettings } from "../storage/settings.js";
 import { cue } from "../utilities/feedback.js";
 import { showToast } from "../hud/toast.js";
+import { notify } from "../hud/notify.js";
 import { safeRun } from "../core/logger.js";
 
 const NUMERIC = [
@@ -146,7 +147,7 @@ function checkMilestones(player) {
 function announceMilestone(player, m) {
   safeRun(`milestone:${player.id}`, () => {
     if (!getSettings(player).milestoneAlerts) return;
-    player.onScreenDisplay.setTitle("§6★ Milestone ★", { subtitle: `§e${m.title} §7- ${m.desc}`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 15 });
+    notify(player, "§6★ Milestone ★", `§e${m.title} §7- ${m.desc}`, 50);
     player.sendMessage(`${PREFIX}§6★ Milestone: §e${m.title}§f - ${m.desc}. §a+${m.xp} XP`);
     showToast(player, `★ Milestone: ${m.title}`);
     cue(player, "discovery");

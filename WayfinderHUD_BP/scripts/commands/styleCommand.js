@@ -86,8 +86,8 @@ export function registerStyleCommand(customCommandRegistry) {
       name: "wayfinder:style",
       description: "Set a display style: coordinates, compass, symbols, density, updateprofile, time, position, theme, status, sounds.",
       mandatoryParameters: [
-        { name: "setting", type: CustomCommandParamType.Enum, enumName: SETTING_ENUM },
-        { name: "value", type: CustomCommandParamType.Enum, enumName: VALUE_ENUM }
+        { name: SETTING_ENUM, type: CustomCommandParamType.Enum, enumName: SETTING_ENUM },
+        { name: VALUE_ENUM, type: CustomCommandParamType.Enum, enumName: VALUE_ENUM }
       ]
     },
     (origin, setting, value) => {

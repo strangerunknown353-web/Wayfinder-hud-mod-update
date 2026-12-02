@@ -38,9 +38,9 @@ export function registerWaypointCommand(customCommandRegistry) {
       description: "Manage your waypoints. No arguments opens the waypoint menu.",
       mandatoryParameters: [],
       optionalParameters: [
-        { name: "action", type: CustomCommandParamType.Enum, enumName: ACTION_ENUM },
+        { name: ACTION_ENUM, type: CustomCommandParamType.Enum, enumName: ACTION_ENUM },
         { name: "name", type: CustomCommandParamType.String },
-        { name: "category", type: CustomCommandParamType.Enum, enumName: CATEGORY_ENUM }
+        { name: CATEGORY_ENUM, type: CustomCommandParamType.Enum, enumName: CATEGORY_ENUM }
       ]
     },
     (origin, action, name, category) => {

@@ -22,6 +22,7 @@
 
 import { getCompassDirection, getCompassStrip, getCompassRibbon, getHeightColor, yawToHeading, headingTo } from "../utilities/geometry.js";
 import { showToast } from "./toast.js";
+import { notify } from "./notify.js";
 import { addStat } from "../player/lifetimeStats.js";
 import { getBiomeLine } from "../utilities/biome.js";
 import { getTimeLine } from "../utilities/time.js";
@@ -96,7 +97,7 @@ function onArrive(player, cache, target, settings) {
       clearRoute(player);
       clearActiveTarget(player);
       addStat(player, "routesCompleted");
-      player.onScreenDisplay.setTitle("§6★", { subtitle: `§f${route.name} complete!`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      notify(player, "§6★", `§f${route.name} complete!`, 40);
       player.sendMessage(`${PREFIX}§6★ Route complete!§f All ${route.stops.length} stops visited.`);
       showToast(player, `★ ${route.name} complete!`);
       cue(player, "routeDone");
@@ -139,7 +140,7 @@ function checkArrival(player, cache, target, description, settings) {
     safeRun(`hud:arrival:${player.id}`, () => {
       const plainLabel = target.label.replace(/§./g, "");
       player.sendMessage(`${PREFIX}§a✓ Arrived at ${plainLabel}`);
-      player.onScreenDisplay.setTitle("§a✓", { subtitle: `§fArrived at §e${plainLabel}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+      notify(player, "§a✓", `§fArrived at §e${plainLabel}`, 30);
       if (settings.arrivalSound) cue(player, "arrive");
       showToast(player, `Arrived at ${plainLabel}`);
       changed = onArrive(player, cache, target, settings);
