@@ -8,6 +8,9 @@ import { system, CustomCommandStatus } from "@minecraft/server";
 import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
 import { openMainMenu, whereAmI } from "../ui/mainMenu.js";
 import { warnThrottled } from "../core/logger.js";
+import { openJournal } from "../ui/journalUI.js";
+import { giveItem } from "../items/itemHandlers.js";
+import { ITEMS, PREFIX } from "../core/constants.js";
 
 export function registerMenuCommands(customCommandRegistry) {
   customCommandRegistry.registerCommand(
@@ -28,6 +31,28 @@ export function registerMenuCommands(customCommandRegistry) {
       const player = getCommandPlayer(origin);
       if (!player) return { status: CustomCommandStatus.Failure };
       system.run(() => whereAmI(player));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+
+  customCommandRegistry.registerCommand(
+    { ...PLAYER_COMMAND_BASE, name: "wayfinder:journal", description: "Open your Explorer's Journal: lifetime stats, milestones, biomes discovered." },
+    (origin) => {
+      const player = getCommandPlayer(origin);
+      if (!player) return { status: CustomCommandStatus.Failure };
+      system.run(() => openJournal(player).catch((err) => warnThrottled(`ui:journal:${player.id}`, String(err))));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+
+  customCommandRegistry.registerCommand(
+    { ...PLAYER_COMMAND_BASE, name: "wayfinder:kit", description: "Get a Wayfinder Compass (opens the menu when used)." },
+    (origin) => {
+      const player = getCommandPlayer(origin);
+      if (!player) return { status: CustomCommandStatus.Failure };
+      system.run(() => {
+        if (giveItem(player, ITEMS.compass)) player.sendMessage(`${PREFIX}A Wayfinder Compass is in your inventory. Craft Markers, Recall Maps and Journals at a crafting table.`);
+      });
       return { status: CustomCommandStatus.Success };
     }
   );

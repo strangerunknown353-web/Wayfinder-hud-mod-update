@@ -21,6 +21,7 @@ import { distance2D } from "../utilities/geometry.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { cue } from "../utilities/feedback.js";
 import { showToast } from "../hud/toast.js";
+import { addStat } from "../player/lifetimeStats.js";
 import { safeRun } from "../core/logger.js";
 import { system } from "@minecraft/server";
 
@@ -33,6 +34,7 @@ function near(a, b) {
 export function handleDimensionChange(player, fromDimensionId, fromLocation, toDimensionId, toLocation) {
   safeRun(`portals:${player.id}`, () => {
     setBackPoint(player, fromLocation, fromDimensionId, "portal");
+    addStat(player, "portalTrips");
 
     const settings = getSettings(player);
     if (!settings.autoPortals || !LINKABLE.has(fromDimensionId) || !LINKABLE.has(toDimensionId) || fromDimensionId === toDimensionId) return;

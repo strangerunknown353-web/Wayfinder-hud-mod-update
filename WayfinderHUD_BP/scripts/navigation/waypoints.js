@@ -25,6 +25,7 @@ import {
   WAYPOINT_ICONS
 } from "../core/constants.js";
 import { distance2D } from "../utilities/geometry.js";
+import { addStat } from "../player/lifetimeStats.js";
 import { readRaw, writeRaw, readJSON, writeJSON, isValidVector3 } from "../storage/dynamicProperties.js";
 import { migrateWaypoints } from "../storage/migrations.js";
 import { safeRun } from "../core/logger.js";
@@ -109,6 +110,7 @@ export function addWaypoint(player, rawName, location, dimensionId, category, cr
 
   entries.push(waypoint);
   saveWaypoints(player, entries);
+  safeRun(`stats:wp:${player.id}`, () => addStat(player, "waypointsCreated"));
   return { ok: true, waypoint };
 }
 

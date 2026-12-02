@@ -15,6 +15,8 @@ import { markDirty } from "../player/playerCache.js";
 import { clearSession } from "../player/sessionStats.js";
 import { clearBreadcrumbs } from "../navigation/breadcrumbs.js";
 import { clearInbox } from "../navigation/sharing.js";
+import { resetStats } from "../player/lifetimeStats.js";
+import { resetBiomes } from "../player/biomeDiscovery.js";
 import { setHudVisible } from "../player/playerState.js";
 import { resetSettings } from "../storage/settings.js";
 import { HudRenderer } from "../hud/hudRenderer.js";
@@ -33,6 +35,9 @@ export function clearAllPlayerData(player) {
   writeRaw(player, KEYS.guideBookVersion, undefined);
   writeRaw(player, KEYS.backPoint, undefined);
   writeRaw(player, KEYS.route, undefined);
+  writeRaw(player, KEYS.starterKit, undefined);
+  resetStats(player);
+  resetBiomes(player);
   resetSettings(player);
   clearSession(player.id);
   clearBreadcrumbs(player.id);

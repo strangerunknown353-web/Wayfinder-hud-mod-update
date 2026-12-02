@@ -14,3 +14,4 @@ node test.mjs
 node walk.mjs
 node step2.mjs
 node step3.mjs
+node step4.mjs

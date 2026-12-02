@@ -50,7 +50,7 @@ Final deliverables (after Step 5): `Wayfinder_HUD_v2.mcaddon`, `WayfinderHUD_BP.
 - Custom **sounds** (`sounds/sound_definitions.json`): arrival, waypoint, UI clicks (vanilla fallback stays)
 - Animated title/toast notifications for arrival, death, discoveries
 
-## Step 4: Items, exploration & world tools
+## Step 4: Items, exploration & world tools ✅
 - **Custom items** (BP + RP textures): Wayfinder Compass (opens menu, points to target), Waypoint Marker (place a waypoint), Recall Map, Explorer's Journal
 - Crafting recipes for every item
 - "Looking at" info (block/entity under crosshair)

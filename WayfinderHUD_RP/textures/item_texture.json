@@ -1,0 +1,18 @@
+{
+  "resource_pack_name": "wayfinder",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "wayfinder_compass": {
+      "textures": "textures/items/wayfinder/compass"
+    },
+    "wayfinder_waypoint_marker": {
+      "textures": "textures/items/wayfinder/waypoint_marker"
+    },
+    "wayfinder_recall_map": {
+      "textures": "textures/items/wayfinder/recall_map"
+    },
+    "wayfinder_explorer_journal": {
+      "textures": "textures/items/wayfinder/explorer_journal"
+    }
+  }
+}

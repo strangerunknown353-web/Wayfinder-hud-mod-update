@@ -1,5 +1,45 @@
 # Changelog
 
+## [2.0.0] (in progress), Step 4 of 5: items, exploration & world tools
+
+### Added: custom items (BP `items/` + `recipes/`, RP textures + names)
+| Item | Use | Sneak + use | Recipe |
+|---|---|---|---|
+| **Wayfinder Compass** (enchanted glint) | Main menu | Navigate-to picker | Compass + 2 amethyst + redstone (one free on first join, `/wayfinder:kit`) |
+| **Waypoint Marker** (x4) | Drops a waypoint where you stand (consumed) | Full "New Waypoint" form | Paper + red dye + stick |
+| **Recall Map** (glint) | Navigate Home (or spawn) | Navigate Back | Empty map + ender pearl |
+| **Explorer's Journal** | Opens the journal | "Where am I?" readout | Book + feather + ink sac |
+
+Items use script custom components, with `itemUse` as a fallback path and a debounce so one tap is
+always exactly one action.
+
+### Added: exploration
+- **Biome discovery**: the first visit to each biome is saved and announced with a toast, a sound and particles
+  (`New biome: Cherry Grove (12/87)`).
+- **Lifetime stats**: distance per dimension, farthest from 0,0, highest/lowest Y, dimensions visited, biomes,
+  waypoints created, arrivals, routes, portal trips, deaths, sessions. Saved at most every 30s.
+- **15 milestones** (First Steps, Wanderer, Globetrotter, Sightseer, Naturalist, Cartographer, Mapmaker,
+  Navigator, Tour Guide, Into the Fire, The End?, Deep Delver, Sky High, Far Lands Bound, Portal Hopper).
+  Each gives a title, toast, sound, particles and an **XP reward**.
+- **Explorer's Journal** (`/wayfinder:journal`, item or menu): statistics, milestones with progress %,
+  biomes discovered, this session.
+
+### Added: world info HUD lines (Settings → World Info)
+- **Looking at**: block (with coordinates) or mob/player (with health) under your crosshair.
+- **Danger radar**: hostile mobs within 24 blocks, plus the nearest one's distance and direction (bold when ≤6 m).
+- **Active effects** with level and time left (red under 10s).
+- **Tool durability** of the held item, with a one-time chat + sound warning at 10%.
+- **Slime chunks**: `[Slime]` tag on the chunk line (Overworld). Uses Bedrock's seed-independent
+  MT19937 check, verified against the reference generator output.
+- Survival, builder and full presets use the new lines.
+
+### Fixed
+- A Step 3 edit had misplaced two tuning constants. Fixed before release (no released build was affected).
+
+### Storage
+- Settings v6 → v7 (additive). New keys: `wayfinder:stats`, `wayfinder:biomes`, `wayfinder:starterKit`
+  (all cleared by `/wayfinder:reset`).
+
 ## [2.0.0] (in progress), Step 3 of 5: resource pack & visual HUD
 
 ### Added: new resource pack `WayfinderHUD_RP`

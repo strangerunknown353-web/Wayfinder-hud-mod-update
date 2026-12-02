@@ -10,6 +10,8 @@
 // borders.
 // ---------------------------------------------------------------------------
 
+import { isSlimeChunk } from "./slimeChunk.js";
+
 export function getChunkInfo(location) {
   const bx = Math.floor(location.x);
   const bz = Math.floor(location.z);
@@ -21,7 +23,9 @@ export function getChunkInfo(location) {
   };
 }
 
-export function getChunkLine(location) {
+/** 2.0 Step 4: optional slime-chunk tag (Overworld only - slimes don't spawn this way elsewhere). */
+export function getChunkLine(location, dimensionId, showSlime = false) {
   const info = getChunkInfo(location);
-  return `§3Chunk: ${info.chunkX}, ${info.chunkZ} §8· §7in ${info.localX}, ${info.localZ}`;
+  const slime = showSlime && dimensionId === "minecraft:overworld" && isSlimeChunk(info.chunkX, info.chunkZ) ? " §a§l[Slime]" : "";
+  return `§3Chunk: ${info.chunkX}, ${info.chunkZ} §8· §7in ${info.localX}, ${info.localZ}${slime}`;
 }

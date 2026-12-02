@@ -133,6 +133,14 @@ const DEFAULT_SETTINGS = {
   statusStyle: "bars", // "numbers" | "bars"
   soundSet: "wayfinder", // "wayfinder" (resource-pack sounds) | "vanilla"
   hudTitle: false, // "WAYFINDER" header line at the top of the panel
+  // --- 2.0 Step 4 additions ---
+  lookingAt: false, // block / mob under your crosshair
+  dangerRadar: false, // hostile mobs nearby + nearest one
+  effects: false, // active status effects with time left
+  toolDurability: false, // held item durability (+ low-durability warning)
+  slimeChunks: true, // mark slime chunks on the chunk line (Overworld)
+  discoveryAlerts: true, // toast + sound when you find a new biome
+  milestoneAlerts: true, // toast + title + reward when you reach a milestone
   toasts: true, // short highlighted notification line at the top of the HUD
   sounds: true, // feedback sounds for actions (utilities/feedback.js) - heard only by you
   particles: true, // short particle bursts for actions (arrival, set home, new waypoint)
@@ -178,6 +186,13 @@ export const BOOLEAN_SETTING_KEYS = [
   "nearbyWaypoint",
   "hudTitle",
   "toasts",
+  "lookingAt",
+  "dangerRadar",
+  "effects",
+  "toolDurability",
+  "slimeChunks",
+  "discoveryAlerts",
+  "milestoneAlerts",
   "sounds",
   "particles",
   "radar",

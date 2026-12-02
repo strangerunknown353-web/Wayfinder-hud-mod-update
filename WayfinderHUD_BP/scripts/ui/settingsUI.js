@@ -23,11 +23,12 @@ import { THEME_LABELS } from "../hud/themes.js";
 import { safeRun } from "../core/logger.js";
 import { cue } from "../utilities/feedback.js";
 
-const CATEGORIES = ["HUD", "Appearance", "Navigation", "Player", "Environment", "Radar", "Feedback", "Waypoints", "Performance", "Advanced"];
+const CATEGORIES = ["HUD", "Appearance", "Navigation", "World Info", "Player", "Environment", "Radar", "Feedback", "Waypoints", "Performance", "Advanced"];
 const CATEGORY_ICONS = {
   HUD: "textures/items/compass_item",
   Appearance: "textures/items/dye_powder_purple_new",
   Navigation: "textures/items/map_filled",
+  "World Info": "textures/items/spyglass",
   Player: "textures/items/apple_golden",
   Environment: "textures/items/clock_item",
   Radar: "textures/items/ender_eye",
@@ -110,6 +111,19 @@ async function openCategoryForm(player, category) {
       toasts,
       soundSet: soundIndex === 1 ? "vanilla" : "wayfinder"
     });
+  } else if (category === "World Info") {
+    form
+      .toggle("Looking At (block / mob under crosshair)", { defaultValue: settings.lookingAt })
+      .toggle("Danger Radar (hostile mobs nearby)", { defaultValue: settings.dangerRadar })
+      .toggle("Active Effects", { defaultValue: settings.effects })
+      .toggle("Tool Durability + low warning", { defaultValue: settings.toolDurability })
+      .toggle("Slime Chunks (on the chunk line)", { defaultValue: settings.slimeChunks })
+      .toggle("New Biome Alerts", { defaultValue: settings.discoveryAlerts })
+      .toggle("Milestone Alerts", { defaultValue: settings.milestoneAlerts });
+    const response = await safeShowForm(`ui:settings:world:${player.id}`, () => form.show(player));
+    if (wasCancelled(response)) return;
+    const [lookingAt, dangerRadar, effects, toolDurability, slimeChunks, discoveryAlerts, milestoneAlerts] = response.formValues;
+    applySettingsPatch(player, { lookingAt, dangerRadar, effects, toolDurability, slimeChunks, discoveryAlerts, milestoneAlerts });
   } else if (category === "Navigation") {
     form
       .toggle("Home", { defaultValue: settings.home })

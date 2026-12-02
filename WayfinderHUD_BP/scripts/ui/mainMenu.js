@@ -32,6 +32,9 @@ import { getInbox } from "../navigation/sharing.js";
 import { sortWaypoints } from "../navigation/waypoints.js";
 import { openPublicWaypoints, openRouteMenu, openDeathHistory, openInbox } from "./navigationUI.js";
 import { waypointLabel, distanceText as menuDistance } from "./uiFormat.js";
+import { openJournal } from "./journalUI.js";
+import { giveItem } from "../items/itemHandlers.js";
+import { ITEMS } from "../core/constants.js";
 import { describeDistance, formatDistanceLine } from "../utilities/distance.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { getChunkInfo } from "../utilities/chunk.js";
@@ -80,11 +83,15 @@ export async function openMainMenu(player) {
   add("Public Waypoints\n§8Shared with everyone", "textures/items/map_locked", () => openPublicWaypoints(player));
   add(getRoute(player) ? "§6Route\n§8Skip / cancel" : "Plan a Route\n§8Multi-stop trip", "textures/items/sign", () => openRouteMenu(player));
   add("Death History\n§8Last 10 deaths", "textures/items/totem", () => openDeathHistory(player));
+  add("§6Explorer's Journal\n§8Stats, milestones, biomes", "textures/items/book_written", () => openJournal(player));
   add("Set Home Here", "textures/items/bed_red", () => confirmSetHome(player));
   add("HUD Presets\n§8One-tap layouts", "textures/items/book_writable", () => openPresetPicker(player));
   add("Settings", "textures/items/redstone_dust", () => openSettingsMenu(player));
   add(isHudVisible(player) ? "Hide HUD" : "Show HUD", "textures/items/ender_eye", () => toggleHud(player));
   add("Where Am I?\n§8Full position readout", "textures/items/map_empty", () => whereAmI(player));
+  add("Get Wayfinder Compass\n§8Tap it to open this menu", "textures/items/compass_item", () => {
+    if (giveItem(player, ITEMS.compass)) player.sendMessage(`${PREFIX}A Wayfinder Compass is in your inventory.`);
+  });
   add("Guide Book", "textures/items/book_enchanted", () => {
     safeRun(`ui:menu:book:${player.id}`, () => giveGuideBook(player));
     player.sendMessage(`${PREFIX}A fresh Wayfinder Guide is in your inventory.`);
@@ -223,7 +230,7 @@ async function openAbout(player) {
       `§lWayfinder HUD v${ADDON_VERSION}§r\n\n` +
         "A private, per-player HUD and navigation system.\n\n" +
         "Every player has their own HUD, settings, Home, deaths and waypoints - nothing you do affects anyone else.\n\n" +
-        "Commands: /wayfinder:menu, /wayfinder:waypoint, /wayfinder:target, /wayfinder:back, /wayfinder:route, /wayfinder:public, /wayfinder:share, /wayfinder:inbox, /wayfinder:settings, /wayfinder:preset, /wayfinder:map"
+        "Commands: /wayfinder:menu, /wayfinder:waypoint, /wayfinder:target, /wayfinder:back, /wayfinder:route, /wayfinder:public, /wayfinder:share, /wayfinder:inbox, /wayfinder:journal, /wayfinder:kit, /wayfinder:settings, /wayfinder:preset, /wayfinder:map"
     )
     .button1("Close")
     .button2("« Main Menu");

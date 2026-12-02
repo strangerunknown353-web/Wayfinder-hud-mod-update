@@ -14,6 +14,8 @@ import { KEYS, PREFIX, ADDON_VERSION, ADDON_VERSION_CODE } from "../core/constan
 import { readRaw, writeRaw } from "../storage/dynamicProperties.js";
 import { giveGuideBookIfNeeded } from "../utilities/guideBook.js";
 import { cue } from "../utilities/feedback.js";
+import { giveStarterCompass } from "../items/itemHandlers.js";
+import { addStat } from "./lifetimeStats.js";
 import { safeRun } from "../core/logger.js";
 
 export function runOnboarding(player) {
@@ -21,6 +23,8 @@ export function runOnboarding(player) {
   const hadAnyData = readRaw(player, KEYS.hasBook) !== undefined || readRaw(player, KEYS.settings) !== undefined;
 
   giveGuideBookIfNeeded(player);
+  giveStarterCompass(player); // 2.0 Step 4
+  addStat(player, "sessions");
   if (Number.isFinite(lastSeen) && lastSeen >= ADDON_VERSION_CODE) return;
   writeRaw(player, KEYS.lastSeenVersion, ADDON_VERSION_CODE);
 

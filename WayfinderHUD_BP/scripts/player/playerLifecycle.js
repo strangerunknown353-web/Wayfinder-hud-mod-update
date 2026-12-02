@@ -17,6 +17,9 @@ import { setBackPoint } from "../navigation/backPoint.js";
 import { describeCause } from "../navigation/deathHistory.js";
 import { clearBreadcrumbs } from "../navigation/breadcrumbs.js";
 import { clearInbox } from "../navigation/sharing.js";
+import { addStat, forgetStats } from "./lifetimeStats.js";
+import { forgetToolWarning } from "../utilities/worldInfo.js";
+import { forgetItemUse } from "../items/itemHandlers.js";
 import { addDeathToHistory } from "../navigation/deathHistory.js";
 import { clearRuntimeState } from "./playerState.js";
 import { clearCache } from "./playerCache.js";
@@ -42,6 +45,9 @@ export function registerPlayerLifecycle() {
     clearSession(event.playerId);
     clearBreadcrumbs(event.playerId);
     clearInbox(event.playerId);
+    forgetStats(event.playerId);
+    forgetToolWarning(event.playerId);
+    forgetItemUse(event.playerId);
     forgetCachedReads(event.playerId);
   });
 
@@ -69,6 +75,7 @@ export function registerPlayerLifecycle() {
       };
       const entry = addDeathToHistory(entity, entity.location, entity.dimension.id, meta);
       setBackPoint(entity, entity.location, entity.dimension.id, "death");
+      addStat(entity, "deaths");
       const d = entity.location;
       entity.sendMessage(
         `${PREFIX}§c${describeCause(entry)}§f at §f${Math.floor(d.x)}, ${Math.floor(d.y)}, ${Math.floor(d.z)}§f. Items despawn in ~5 min - §e/wayfinder:target death§f to go back.`

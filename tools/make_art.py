@@ -98,3 +98,69 @@ if __name__ == "__main__":
     os.makedirs(tex, exist_ok=True)
     panel_bg().save(os.path.join(tex, "panel_bg.png"))
     print("art written")
+
+# ---------------------------------------------------------------------------
+# 2.0 Step 4: 16x16 item textures (pixel art, drawn per pixel)
+# ---------------------------------------------------------------------------
+def px_image(fn):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            c = fn(x, y)
+            if c:
+                img.putpixel((x, y), c)
+    return img
+
+def item_compass():
+    def fn(x, y):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r > 7.4: return None
+        if r > 6.6: return (20, 40, 50, 255)
+        if r > 5.6: return (64, 214, 170, 255) if (x + y) % 5 else (120, 240, 205, 255)
+        # needle
+        if x in (7, 8) and 3 <= y <= 7: return (255, 176, 46, 255) if y > 3 or x == 7 else (255, 210, 120, 255)
+        if x in (7, 8) and 8 <= y <= 12: return (235, 240, 250, 255)
+        if (x, y) in ((6, 7), (9, 7), (6, 8), (9, 8)): return (150, 160, 175, 255)
+        return (14, 28, 48, 255) if r > 3 else (20, 38, 64, 255)
+    return px_image(fn)
+
+def item_marker():
+    def fn(x, y):
+        if x in (4, 5) and 2 <= y <= 15: return (110, 74, 40, 255) if x == 4 else (140, 98, 56, 255)
+        if 6 <= x <= 12 and 2 <= y <= 8 and (x - 6) <= (8 - abs(y - 5)) * 1.4 - 2:
+            return (220, 50, 50, 255) if y != 2 and x != 12 else (170, 30, 30, 255)
+        if y == 15 and 3 <= x <= 6: return (80, 80, 80, 255)
+        return None
+    return px_image(fn)
+
+def item_recall_map():
+    path = {(3, 12), (4, 11), (5, 11), (6, 10), (7, 9), (8, 9), (9, 8), (10, 7), (10, 6)}
+    house = {(11, 3), (10, 4), (11, 4), (12, 4), (10, 5), (12, 5)}
+    def fn(x, y):
+        if not (1 <= x <= 14 and 1 <= y <= 14): return None
+        if x in (1, 14) or y in (1, 14): return (150, 110, 60, 255)
+        if (x, y) in house: return (220, 60, 50, 255)
+        if (x, y) == (11, 5): return (90, 50, 30, 255)
+        if (x, y) in path: return (40, 150, 130, 255)
+        if (x, y) in ((3, 11), (2, 12), (3, 13)): return (255, 176, 46, 255)  # "you are here" arrowhead
+        return (232, 214, 168, 255) if (x + y) % 7 else (215, 195, 150, 255)
+    return px_image(fn)
+
+def item_journal():
+    def fn(x, y):
+        if not (3 <= x <= 13 and 1 <= y <= 14): return None
+        if x == 13 and 2 <= y <= 13: return (240, 235, 220, 255)  # page edges
+        if x in (3, 4): return (90, 52, 28, 255)  # spine
+        r = math.hypot(x - 8.5, y - 7.5)
+        if 2.0 <= r <= 2.9: return (240, 190, 60, 255)  # gold emblem ring
+        if (x, y) in ((8, 6), (9, 6), (8, 7)): return (255, 176, 46, 255)
+        if y in (1, 14): return (100, 60, 32, 255)
+        return (139, 85, 45, 255) if (x * 3 + y) % 9 else (125, 76, 40, 255)
+    return px_image(fn)
+
+if __name__ == "__main__":
+    out = os.path.join(ROOT, "WayfinderHUD_RP", "textures", "items", "wayfinder")
+    os.makedirs(out, exist_ok=True)
+    for name, fn in [("compass", item_compass), ("waypoint_marker", item_marker), ("recall_map", item_recall_map), ("explorer_journal", item_journal)]:
+        fn().save(os.path.join(out, f"{name}.png"))
+    print("item textures written")

@@ -21,6 +21,7 @@ import { getSettings, onSettingsChanged } from "../storage/settings.js";
 import { refreshTier, refreshAll } from "./hudCache.js";
 import { safeRun } from "../core/logger.js";
 import { drawGuidance } from "../navigation/guideTrail.js";
+import { checkBiomeDiscovery } from "../player/biomeDiscovery.js";
 import { UPDATE_PROFILES, DEFAULT_UPDATE_PROFILE } from "../core/constants.js";
 
 onSettingsChanged((player) => markDirty(player.id));
@@ -75,6 +76,8 @@ export function mediumTick() {
 
 /** Slow tier: biome, time, status, weather, moon phase - profile-gated. */
 export function slowTick() {
+  // 2.0 Step 4: biome discovery runs for everyone, HUD visible or not.
+  for (const player of world.getAllPlayers()) checkBiomeDiscovery(player);
   forEachVisiblePlayer((player) => {
     safeRun(`hud:slowTick:${player.id}`, () => {
       const settings = getSettings(player);

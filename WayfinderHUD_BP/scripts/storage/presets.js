@@ -67,11 +67,14 @@ export const PRESET_PATCHES = {
     statusXp: true,
     statusGameMode: false,
     movement: false,
+    dangerRadar: true,
+    toolDurability: true,
+    effects: true,
     home: true,
     death: true,
     waypoint: true,
     radar: false,
-    density: "normal"
+    density: "detailed"
   },
   // Compass, active waypoint, distance/direction, coordinates, dimension - built for pure navigation.
   navigator: {
@@ -101,6 +104,7 @@ export const PRESET_PATCHES = {
     compassDegrees: true,
     chunkInfo: true,
     lightLevel: true,
+    lookingAt: true,
     biome: true,
     time: true,
     weather: false,
@@ -133,6 +137,10 @@ export const PRESET_PATCHES = {
     lightLevel: true,
     sessionStats: true,
     nearbyWaypoint: true,
+    lookingAt: true,
+    dangerRadar: true,
+    effects: true,
+    toolDurability: true,
     home: true,
     death: true,
     waypoint: true,
@@ -147,9 +155,9 @@ export const PRESET_PATCHES = {
 export const PRESET_DESCRIPTIONS = {
   minimal: "Coordinates, direction, and active waypoint only - the smallest HUD.",
   explorer: "Coordinates, Nether coords, direction, biome, time, weather, and waypoint - built for exploring.",
-  survival: "Coordinates, health/food/armor/XP, time, and waypoint - built for survival play.",
+  survival: "Health/food/armor/XP bars, danger radar, effects, tool durability - built for survival play.",
   navigator: "Compass ribbon with target marker, degrees, active waypoint, coordinates and Nether coords - built for pure navigation.",
-  builder: "Exact coordinates, chunk info, light level and degrees - built for building and farms.",
+  builder: "Exact coordinates, chunk + slime chunks, light level, looking-at and degrees - built for building.",
   full: "Everything Wayfinder supports, all turned on."
 };
 

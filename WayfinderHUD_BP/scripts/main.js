@@ -17,12 +17,15 @@ import { system, world } from "@minecraft/server";
 import { registerAllCommands } from "./commands/registerCommands.js";
 import { registerPlayerLifecycle } from "./player/playerLifecycle.js";
 import { startWayfinder } from "./core/lifecycle.js";
+import { registerItemComponents, registerItemUseFallback } from "./items/itemHandlers.js";
 
-system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
+system.beforeEvents.startup.subscribe(({ customCommandRegistry, itemComponentRegistry }) => {
   registerAllCommands(customCommandRegistry);
+  registerItemComponents(itemComponentRegistry); // 2.0 Step 4: custom items
 });
 
 registerPlayerLifecycle();
+registerItemUseFallback();
 
 world.afterEvents.worldLoad.subscribe(() => {
   startWayfinder();

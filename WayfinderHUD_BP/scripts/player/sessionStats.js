@@ -14,6 +14,7 @@ import { TUNING } from "../core/constants.js";
 import { formatMeters } from "../utilities/distance.js";
 import { recordBreadcrumb } from "../navigation/breadcrumbs.js";
 import { setBackPoint } from "../navigation/backPoint.js";
+import { recordMovement } from "./lifetimeStats.js";
 
 const sessions = new Map(); // playerId -> { startTick, last, dimension, distance, topSpeed }
 
@@ -31,12 +32,14 @@ export function sampleSession(player) {
   const s = getSession(player);
   const loc = player.location;
   const dim = player.dimension.id;
+  let travelled = 0;
   if (s.last && s.dimension === dim) {
     const dx = loc.x - s.last.x;
     const dz = loc.z - s.last.z;
     const step = Math.sqrt(dx * dx + dz * dz);
     if (step <= TUNING.teleportThreshold) {
       s.distance += step;
+      travelled = step;
       const speed = step / (TUNING.mediumTicks / 20); // blocks/second
       if (speed > s.topSpeed) s.topSpeed = speed;
       // 2.0 Step 2: smoothed current speed for target ETAs.
@@ -49,6 +52,7 @@ export function sampleSession(player) {
     }
   }
   recordBreadcrumb(player);
+  recordMovement(player, travelled, loc, dim); // 2.0 Step 4: lifetime stats
   s.last = { x: loc.x, y: loc.y, z: loc.z };
   s.dimension = dim;
 }

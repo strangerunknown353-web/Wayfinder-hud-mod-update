@@ -22,6 +22,7 @@
 
 import { getCompassDirection, getCompassStrip, getCompassRibbon, getHeightColor, yawToHeading, headingTo } from "../utilities/geometry.js";
 import { showToast } from "./toast.js";
+import { addStat } from "../player/lifetimeStats.js";
 import { getBiomeLine } from "../utilities/biome.js";
 import { getTimeLine } from "../utilities/time.js";
 import { getStatusLines } from "../utilities/status.js";
@@ -29,6 +30,7 @@ import { getMovementLine } from "../utilities/movement.js";
 import { getWeatherLine, getMoonPhaseLine } from "../utilities/environment.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { getChunkLine } from "../utilities/chunk.js";
+import { getLookingAtLine, getDangerLine, getEffectsLine, getToolLine } from "../utilities/worldInfo.js";
 import { getLightLine } from "../utilities/light.js";
 import { getLinkedCoordsLine } from "../utilities/netherConversion.js";
 import { getHome } from "../navigation/homeWaypoint.js";
@@ -84,6 +86,7 @@ function compassLine(player, settings, cache) {
 function onArrive(player, cache, target, settings) {
   const selection = getRawSelection(player);
   if (target.kind === "waypoint" && target.id) recordVisit(player, target.id);
+  addStat(player, "arrivals");
 
   const route = getRoute(player);
   if (route && sameSelection(route.stops[route.index], selection)) {
@@ -91,6 +94,7 @@ function onArrive(player, cache, target, settings) {
     if (nextIndex >= route.stops.length) {
       clearRoute(player);
       clearActiveTarget(player);
+      addStat(player, "routesCompleted");
       player.onScreenDisplay.setTitle("§6★", { subtitle: `§f${route.name} complete!`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
       player.sendMessage(`${PREFIX}§6★ Route complete!§f All ${route.stops.length} stops visited.`);
       showToast(player, `★ ${route.name} complete!`);
@@ -204,7 +208,7 @@ function nearbyLine(player, settings, cache) {
 export const HUD_MODULES = [
   { id: "position", tier: "fast", density: "core", enabled: (s) => s.coordinates, compute: positionLine },
   { id: "netherCoords", tier: "fast", density: "secondary", enabled: (s) => s.netherCoords, compute: (p) => getLinkedCoordsLine(p.location, p.dimension.id) },
-  { id: "chunk", tier: "fast", density: "secondary", enabled: (s) => s.chunkInfo, compute: (p) => getChunkLine(p.location) },
+  { id: "chunk", tier: "fast", density: "secondary", enabled: (s) => s.chunkInfo, compute: (p, s) => getChunkLine(p.location, p.dimension.id, s.slimeChunks) },
   { id: "compass", tier: "fast", density: "core", enabled: (s) => s.compass, compute: compassLine },
   {
     id: "target",
@@ -219,6 +223,8 @@ export const HUD_MODULES = [
       cache.arrival.inRadius = false;
     }
   },
+  { id: "danger", tier: "medium", density: "core", enabled: (s) => s.dangerRadar, compute: (p) => getDangerLine(p) },
+  { id: "looking", tier: "fast", density: "secondary", enabled: (s) => s.lookingAt, compute: (p) => getLookingAtLine(p) },
   {
     id: "home",
     tier: "medium",
@@ -252,6 +258,8 @@ export const HUD_MODULES = [
     enabled: (s) => s.statusHealth || s.statusHunger || s.statusArmor || s.statusXp || s.statusGameMode,
     compute: (p, s) => getStatusLines(p, s)
   },
+  { id: "effects", tier: "medium", density: "extra", enabled: (s) => s.effects, compute: (p) => getEffectsLine(p) },
+  { id: "tool", tier: "medium", density: "extra", enabled: (s) => s.toolDurability, compute: (p) => getToolLine(p) },
   { id: "movement", tier: "medium", density: "extra", enabled: (s) => s.movement, compute: (p) => getMovementLine(p) },
   { id: "session", tier: "medium", density: "extra", enabled: (s) => s.sessionStats, compute: (p) => getSessionLine(p) },
   { id: "weather", tier: "slow", density: "extra", enabled: (s) => s.weather, compute: (p) => getWeatherLine(p) },

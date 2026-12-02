@@ -11,7 +11,8 @@
 // version") so a schema change in one feature never forces an unrelated
 // migration pass over another. storage/migrations.js reads these.
 export const DEATH_HISTORY_VERSION = 3; // v3 (2.0 Step 2): id, cause, killer, day, real time
-export const SETTINGS_VERSION = 6; // v6 (2.0 Step 3): HUD position, theme, status bars, ribbon compass, sound set, toasts
+export const SETTINGS_VERSION = 7; // v7 (2.0 Step 4): looking-at, danger radar, effects, tool durability, slime chunks, discovery/milestone alerts
+//   v6 (2.0 Step 3): HUD position, theme, status bars, ribbon compass, sound set, toasts
 //   v5 (2.0 Step 2): trail, beam, ETA, portals, nearby, death timer, sort
 //   v4 (2.0 Step 1): degrees, chunk, nether coords, light, session, time format, radar entries, arrival sound
 export const WAYPOINTS_VERSION = 3; // v3 (2.0 Step 2): color, icon, favorite, note, visits
@@ -50,8 +51,21 @@ export const KEYS = {
   // 2.0 Step 2
   backPoint: "wayfinder:back", // player: last position before a teleport / dimension change
   route: "wayfinder:route", // player: active multi-stop route
-  publicWaypoints: "wayfinder:public" // WORLD dynamic property: shared waypoints
+  publicWaypoints: "wayfinder:public", // WORLD dynamic property: shared waypoints
+  // 2.0 Step 4
+  stats: "wayfinder:stats", // lifetime stats + milestones
+  biomes: "wayfinder:biomes", // discovered biome ids
+  starterKit: "wayfinder:starterKit" // 1 once the free Wayfinder Compass was given
 };
+
+// 2.0 Step 4: custom items (behavior pack items/, resource pack textures).
+export const ITEMS = {
+  compass: "wayfinder:compass",
+  marker: "wayfinder:waypoint_marker",
+  recallMap: "wayfinder:recall_map",
+  journal: "wayfinder:explorer_journal"
+};
+export const STATS_VERSION = 1;
 
 // Overworld is used as the assumed dimension when migrating pre-Step-2 data
 // that never recorded a dimension (Step 1 had no dimension awareness at all).
@@ -154,8 +168,12 @@ export const TUNING = {
   trailLength: 6, // particles per trail pulse
   beamRange: 64, // horizontal blocks within which the target beam is drawn
   nearbyWaypointRange: 96,
-  portalDedupeRadius: 16,
-  toastTicks: 80, // HUD toast line lifetime (4s) // an existing portal waypoint this close is updated instead of duplicated
+  portalDedupeRadius: 16, // an existing portal waypoint this close is updated instead of duplicated
+  toastTicks: 80, // HUD toast line lifetime (4s)
+  lookRange: 12, // "looking at" ray length (blocks)
+  dangerRange: 24, // hostile mob scan radius
+  itemUseDebounceTicks: 8, // ignore a second use event for the same item within this window
+  toolWarnPercent: 10, // warn once when the held tool drops to this durability %
   // Radius (blocks, horizontal+vertical combined via 3D distance) within
   // which a player is considered to have "arrived" at their active target.
   arrivalRadius: 10,

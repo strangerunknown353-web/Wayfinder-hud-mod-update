@@ -28,6 +28,7 @@ import { pruneCachedReads } from "../storage/dynamicProperties.js";
 import { pruneOrphanedSessions } from "../player/sessionStats.js";
 import { pruneOrphanedBreadcrumbs } from "../navigation/breadcrumbs.js";
 import { pruneOrphanedInboxes } from "../navigation/sharing.js";
+import { flushAllStats, pruneOrphanedStats } from "../player/lifetimeStats.js";
 import { TUNING } from "./constants.js";
 
 let started = false;
@@ -45,6 +46,7 @@ function verySlowTick() {
   //      (see player/playerLifecycle.js) - cheap Map bookkeeping only, no
   //      per-player world queries.
   cleanupLegacyState();
+  flushAllStats(); // 2.0 Step 4: lifetime stats are written at most every 30s
   const onlineIds = new Set(world.getAllPlayers().map((p) => p.id));
   pruneOrphanedCaches(onlineIds);
   pruneOrphanedVisibility(onlineIds);
@@ -53,6 +55,7 @@ function verySlowTick() {
   pruneOrphanedSessions(onlineIds);
   pruneOrphanedBreadcrumbs(onlineIds);
   pruneOrphanedInboxes(onlineIds);
+  pruneOrphanedStats(onlineIds);
 }
 
 export function startUpdateEngine() {
