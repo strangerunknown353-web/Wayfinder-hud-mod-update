@@ -1,0 +1,146 @@
+// commands/waypointCommand.js
+// ---------------------------------------------------------------------------
+// `/wayfinder:waypoint` with no arguments opens the management UI
+// (ui/waypointUI.js). With an action argument, it's the fast text-command
+// path for the same underlying operations - both call the exact same
+// navigation/waypoints.js functions, so there's only one implementation of
+// each operation to keep correct.
+// ---------------------------------------------------------------------------
+
+import { system, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
+import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
+import { addWaypoint, removeWaypoint, clearWaypoints, getWaypoints, linkWaypoint } from "../navigation/waypoints.js";
+import { setActiveTargetWaypointById } from "../navigation/activeTarget.js";
+import { describeDistance, formatDistanceLine, formatDistanceDetail } from "../utilities/distance.js";
+import { getIcon } from "../utilities/symbols.js";
+import { getSettings } from "../storage/settings.js";
+import { getDimensionLabel } from "../utilities/dimension.js";
+import { WAYPOINT_CATEGORIES, PREFIX } from "../core/constants.js";
+import { safeRun, warnThrottled } from "../core/logger.js";
+import { openWaypointList } from "../ui/waypointUI.js";
+
+const ACTION_ENUM = "wayfinder:waypointAction";
+const CATEGORY_ENUM = "wayfinder:waypointCategory";
+
+export function registerWaypointEnum(customCommandRegistry) {
+  customCommandRegistry.registerEnum(ACTION_ENUM, ["add", "remove", "list", "clear", "goto", "info", "link"]);
+  customCommandRegistry.registerEnum(CATEGORY_ENUM, WAYPOINT_CATEGORIES);
+}
+
+export function registerWaypointCommand(customCommandRegistry) {
+  customCommandRegistry.registerCommand(
+    {
+      ...PLAYER_COMMAND_BASE,
+      name: "wayfinder:waypoint",
+      description: "Manage your waypoints. No arguments opens the waypoint menu.",
+      mandatoryParameters: [],
+      optionalParameters: [
+        { name: "action", type: CustomCommandParamType.Enum, enumName: ACTION_ENUM },
+        { name: "name", type: CustomCommandParamType.String },
+        { name: "category", type: CustomCommandParamType.Enum, enumName: CATEGORY_ENUM }
+      ]
+    },
+    (origin, action, name, category) => {
+      const player = getCommandPlayer(origin);
+      if (!player) return { status: CustomCommandStatus.Failure };
+
+      system.run(() => {
+        if (!action) {
+          openWaypointList(player).catch((err) => warnThrottled(`ui:waypoint:${player.id}`, String(err)));
+          return;
+        }
+
+        safeRun(`command:waypoint:${action}:${player.id}`, () => {
+          if (action === "add") {
+            if (!name) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint add <name> [category]`);
+              return;
+            }
+            const result = addWaypoint(player, name, player.location, player.dimension.id, category, system.currentTick);
+            player.sendMessage(result.ok ? `${PREFIX}Waypoint "${name.trim()}" created.` : `${PREFIX}${result.reason}`);
+            return;
+          }
+
+          if (action === "remove") {
+            if (!name) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint remove <name>`);
+              return;
+            }
+            const result = removeWaypoint(player, name);
+            player.sendMessage(result.ok ? `${PREFIX}Waypoint "${name.trim()}" removed.` : `${PREFIX}${result.reason}`);
+            return;
+          }
+
+          if (action === "list") {
+            const entries = getWaypoints(player);
+            if (entries.length === 0) {
+              player.sendMessage(`${PREFIX}You have no waypoints - add one with §e/wayfinder:waypoint add <name>`);
+              return;
+            }
+            const settings = getSettings(player);
+            player.sendMessage(`${PREFIX}Your waypoints (${entries.length}):`);
+            for (const wp of entries) {
+              const line = formatDistanceLine(`${wp.name} §7[${wp.category}]`, getIcon("waypoint", settings.symbolStyle), "§e", describeDistance(player, wp));
+              player.sendMessage(line ?? `§e${wp.name}`);
+            }
+            return;
+          }
+
+          if (action === "clear") {
+            clearWaypoints(player);
+            player.sendMessage(`${PREFIX}All waypoints cleared.`);
+            return;
+          }
+
+          if (action === "goto") {
+            if (!name) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint goto <name>`);
+              return;
+            }
+            const waypoint = getWaypoints(player).find((wp) => wp.name.toLowerCase() === name.trim().toLowerCase());
+            if (!waypoint) {
+              player.sendMessage(`${PREFIX}No waypoint named "${name}" - check §e/wayfinder:waypoint list`);
+              return;
+            }
+            setActiveTargetWaypointById(player, waypoint.id);
+            player.sendMessage(`${PREFIX}"${waypoint.name}" is now your active waypoint.`);
+            return;
+          }
+
+          if (action === "info") {
+            if (!name) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint info <name>`);
+              return;
+            }
+            const waypoint = getWaypoints(player).find((wp) => wp.name.toLowerCase() === name.trim().toLowerCase());
+            if (!waypoint) {
+              player.sendMessage(`${PREFIX}No waypoint named "${name}" - check §e/wayfinder:waypoint list`);
+              return;
+            }
+            const settings = getSettings(player);
+            const description = describeDistance(player, waypoint);
+            for (const line of formatDistanceDetail(waypoint.name, getIcon("waypoint", settings.symbolStyle), "§e", description, waypoint)) {
+              player.sendMessage(line);
+            }
+            player.sendMessage(`§7Category: §f${waypoint.category}`);
+            if (waypoint.link) {
+              player.sendMessage(`§7Linked: §fX: ${Math.floor(waypoint.link.x)}  Z: ${Math.floor(waypoint.link.z)}  (${getDimensionLabel(waypoint.link.dimension)})`);
+            }
+            return;
+          }
+
+          if (action === "link") {
+            if (!name) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint link <name>§f - stand on the OTHER side (e.g. in the Nether for an Overworld portal) and run this.`);
+              return;
+            }
+            const result = linkWaypoint(player, name, player.location, player.dimension.id);
+            player.sendMessage(result.ok ? `${PREFIX}Linked "${name.trim()}" to this location.` : `${PREFIX}${result.reason}`);
+          }
+        });
+      });
+
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+}
