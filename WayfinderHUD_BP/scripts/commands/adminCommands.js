@@ -17,7 +17,8 @@ import { world, system, CommandPermissionLevel, CustomCommandStatus } from "@min
 import { purgeOnlinePlayers } from "../core/legacyCleanup.js";
 import { clearAllPlayerData } from "./resetCommand.js";
 import { PREFIX } from "../core/constants.js";
-import { safeRun } from "../core/logger.js";
+import { safeRun, warnThrottled } from "../core/logger.js";
+import { openAdminPanel } from "../ui/adminUI.js";
 
 export function registerAdminCommands(customCommandRegistry) {
   customCommandRegistry.registerCommand(
@@ -40,6 +41,22 @@ export function registerAdminCommands(customCommandRegistry) {
           }
         });
       });
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+
+  // 2.0 Step 5: operator panel - server-wide feature switches and limits.
+  customCommandRegistry.registerCommand(
+    {
+      name: "wayfinder:admin",
+      description: "Operator: open the Wayfinder admin panel (feature switches, limits, maintenance).",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false
+    },
+    (origin) => {
+      const requester = origin.initiator ?? origin.sourceEntity;
+      if (!requester || typeof requester.sendMessage !== "function") return { status: CustomCommandStatus.Failure };
+      system.run(() => openAdminPanel(requester).catch((err) => warnThrottled("ui:admin", String(err))));
       return { status: CustomCommandStatus.Success };
     }
   );

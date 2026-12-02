@@ -35,6 +35,7 @@ import { waypointLabel, distanceText as menuDistance } from "./uiFormat.js";
 import { openJournal } from "./journalUI.js";
 import { giveItem } from "../items/itemHandlers.js";
 import { ITEMS } from "../core/constants.js";
+import { getConfig } from "../storage/worldConfig.js";
 import { describeDistance, formatDistanceLine } from "../utilities/distance.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { getChunkInfo } from "../utilities/chunk.js";
@@ -205,6 +206,10 @@ function toggleHud(player) {
 /** Full chat readout of everything about the player's current position. */
 export function whereAmI(player) {
   safeRun(`ui:whereAmI:${player.id}`, () => {
+    if (!getConfig().allowCoordinates) {
+      player.sendMessage(`${PREFIX}Coordinates are disabled on this server.`);
+      return;
+    }
     const l = player.location;
     const yaw = player.getRotation().y;
     const facing = getCompassDirection(yaw);

@@ -13,7 +13,7 @@
 //     meaningful two-sided "portal" to link there.
 // ---------------------------------------------------------------------------
 
-import { DEFAULT_DIMENSION, NETHER_DIMENSION, TUNING, PREFIX, MAX_WAYPOINTS } from "../core/constants.js";
+import { DEFAULT_DIMENSION, NETHER_DIMENSION, TUNING, PREFIX } from "../core/constants.js";
 import { getWaypoints, addWaypoint, updateWaypoint } from "./waypoints.js";
 import { setBackPoint } from "./backPoint.js";
 import { getSettings } from "../storage/settings.js";
@@ -24,6 +24,7 @@ import { showToast } from "../hud/toast.js";
 import { addStat } from "../player/lifetimeStats.js";
 import { safeRun } from "../core/logger.js";
 import { system } from "@minecraft/server";
+import { getMaxWaypoints } from "../storage/worldConfig.js";
 
 const LINKABLE = new Set([DEFAULT_DIMENSION, NETHER_DIMENSION]);
 
@@ -57,7 +58,7 @@ export function handleDimensionChange(player, fromDimensionId, fromLocation, toD
     }
 
     const all = getWaypoints(player);
-    if (all.length >= MAX_WAYPOINTS) return; // silently skip - never fill a full list with automatic entries
+    if (all.length >= getMaxWaypoints()) return; // silently skip - never fill a full list with automatic entries
     let n = all.filter((wp) => wp.category === "portal").length + 1;
     while (all.some((wp) => wp.name.toLowerCase() === `portal ${n}`)) n++;
     const name = `Portal ${n}`;

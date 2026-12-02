@@ -28,6 +28,7 @@ import { openJournal } from "../ui/journalUI.js";
 import { showToast } from "../hud/toast.js";
 import { cue } from "../utilities/feedback.js";
 import { safeRun, warnThrottled } from "../core/logger.js";
+import { getConfig } from "../storage/worldConfig.js";
 
 const lastUse = new Map(); // playerId -> tick
 
@@ -110,6 +111,10 @@ function handleUse(player, itemStack) {
   if (!player || !itemStack) return;
   const handler = HANDLERS[itemStack.typeId];
   if (!handler || debounced(player)) return;
+  if (!getConfig().allowItems) {
+    player.sendMessage(`${PREFIX}Wayfinder items are disabled on this server.`);
+    return;
+  }
   safeRun(`item:${itemStack.typeId}:${player.id}`, () => handler(player));
 }
 
@@ -134,7 +139,7 @@ export function registerItemUseFallback() {
 /** Gives the free Wayfinder Compass once per player (onboarding). */
 export function giveStarterCompass(player) {
   safeRun(`item:starter:${player.id}`, () => {
-    if (readRaw(player, KEYS.starterKit) === 1) return;
+    if (readRaw(player, KEYS.starterKit) === 1 || !getConfig().starterCompass) return;
     if (giveItem(player, ITEMS.compass)) {
       writeRaw(player, KEYS.starterKit, 1);
       player.sendMessage(`${PREFIX}You received a §bWayfinder Compass§f - use it to open the menu (sneak + use: quick navigation).`);

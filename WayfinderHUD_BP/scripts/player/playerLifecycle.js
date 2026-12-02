@@ -82,5 +82,5 @@ export function registerPlayerLifecycle() {
       );
       cue(entity, "death");
     });
-  });
+  }, { entityTypes: ["minecraft:player"] }); // 2.0: the game filters to players - no callback for every mob death on farms
 }

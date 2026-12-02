@@ -55,7 +55,9 @@ export const KEYS = {
   // 2.0 Step 4
   stats: "wayfinder:stats", // lifetime stats + milestones
   biomes: "wayfinder:biomes", // discovered biome ids
-  starterKit: "wayfinder:starterKit" // 1 once the free Wayfinder Compass was given
+  starterKit: "wayfinder:starterKit", // 1 once the free Wayfinder Compass was given
+  // 2.0 Step 5
+  worldConfig: "wayfinder:config" // WORLD dynamic property: server settings (/wayfinder:admin)
 };
 
 // 2.0 Step 4: custom items (behavior pack items/, resource pack textures).

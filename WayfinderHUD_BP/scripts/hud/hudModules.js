@@ -41,6 +41,7 @@ import { getRoute, saveRoute, clearRoute } from "../navigation/route.js";
 import { recordVisit, findNearestWaypoint } from "../navigation/waypoints.js";
 import { getCurrentSpeed, formatDuration } from "../player/sessionStats.js";
 import { WAYPOINT_COLORS, WAYPOINT_ICONS } from "../core/constants.js";
+import { getConfig } from "../storage/worldConfig.js";
 import { describeDistance, formatDistanceLine, formatMeters } from "../utilities/distance.js";
 import { getIcon } from "../utilities/symbols.js";
 import { getSessionLine } from "../player/sessionStats.js";
@@ -206,9 +207,9 @@ function nearbyLine(player, settings, cache) {
 }
 
 export const HUD_MODULES = [
-  { id: "position", tier: "fast", density: "core", enabled: (s) => s.coordinates, compute: positionLine },
-  { id: "netherCoords", tier: "fast", density: "secondary", enabled: (s) => s.netherCoords, compute: (p) => getLinkedCoordsLine(p.location, p.dimension.id) },
-  { id: "chunk", tier: "fast", density: "secondary", enabled: (s) => s.chunkInfo, compute: (p, s) => getChunkLine(p.location, p.dimension.id, s.slimeChunks) },
+  { id: "position", tier: "fast", density: "core", enabled: (s) => s.coordinates && getConfig().allowCoordinates, compute: positionLine },
+  { id: "netherCoords", tier: "fast", density: "secondary", enabled: (s) => s.netherCoords && getConfig().allowCoordinates, compute: (p) => getLinkedCoordsLine(p.location, p.dimension.id) },
+  { id: "chunk", tier: "fast", density: "secondary", enabled: (s) => s.chunkInfo && getConfig().allowCoordinates, compute: (p, s) => getChunkLine(p.location, p.dimension.id, s.slimeChunks) },
   { id: "compass", tier: "fast", density: "core", enabled: (s) => s.compass, compute: compassLine },
   {
     id: "target",
@@ -223,8 +224,8 @@ export const HUD_MODULES = [
       cache.arrival.inRadius = false;
     }
   },
-  { id: "danger", tier: "medium", density: "core", enabled: (s) => s.dangerRadar, compute: (p) => getDangerLine(p) },
-  { id: "looking", tier: "fast", density: "secondary", enabled: (s) => s.lookingAt, compute: (p) => getLookingAtLine(p) },
+  { id: "danger", tier: "medium", density: "core", enabled: (s) => s.dangerRadar && getConfig().allowDangerRadar, compute: (p) => getDangerLine(p) },
+  { id: "looking", tier: "fast", density: "secondary", enabled: (s) => s.lookingAt && getConfig().allowLookingAt, compute: (p) => getLookingAtLine(p) },
   {
     id: "home",
     tier: "medium",
@@ -250,7 +251,7 @@ export const HUD_MODULES = [
   { id: "biome", tier: "slow", density: "secondary", enabled: (s) => s.biome, compute: (p) => getBiomeLine(p) },
   { id: "light", tier: "medium", density: "extra", enabled: (s) => s.lightLevel, compute: (p) => getLightLine(p) },
   { id: "time", tier: "slow", density: "secondary", enabled: (s) => s.time, compute: (_p, s) => getTimeLine(s.symbolStyle, s.timeFormat) },
-  { id: "radar", tier: "medium", density: "secondary", enabled: (s) => s.radar, compute: (p, s) => getRadarLines(p, s) },
+  { id: "radar", tier: "medium", density: "secondary", enabled: (s) => s.radar && getConfig().allowRadar, compute: (p, s) => getRadarLines(p, s) },
   {
     id: "status",
     tier: "slow",

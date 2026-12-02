@@ -8,10 +8,11 @@
 // ---------------------------------------------------------------------------
 
 import { world, CommandPermissionLevel } from "@minecraft/server";
-import { KEYS, MAX_PUBLIC_WAYPOINTS, MAX_WAYPOINT_NAME_LENGTH, PUBLIC_WAYPOINTS_VERSION, CATEGORY_STYLE } from "../core/constants.js";
+import { KEYS, MAX_WAYPOINT_NAME_LENGTH, PUBLIC_WAYPOINTS_VERSION, CATEGORY_STYLE } from "../core/constants.js";
 import { readJSON, writeJSON } from "../storage/dynamicProperties.js";
 import { migratePublicWaypoints } from "../storage/migrations.js";
 import { safeRun } from "../core/logger.js";
+import { getConfig } from "../storage/worldConfig.js";
 
 function load() {
   return migratePublicWaypoints(readJSON(world, KEYS.publicWaypoints, undefined));
@@ -36,6 +37,8 @@ export function findPublicByName(name) {
 
 /** @returns {{ok:true, waypoint}|{ok:false, reason}} */
 export function addPublicWaypoint(player, source) {
+  const cfg = getConfig();
+  if (!cfg.allowPublic && !isOperator(player)) return { ok: false, reason: "Creating public waypoints is disabled on this server." };
   const name = (source.name ?? "").trim();
   if (name.length === 0) return { ok: false, reason: "Name can't be empty." };
   if (name.length > MAX_WAYPOINT_NAME_LENGTH) return { ok: false, reason: `Name must be ${MAX_WAYPOINT_NAME_LENGTH} characters or fewer.` };
@@ -43,7 +46,7 @@ export function addPublicWaypoint(player, source) {
   if (data.entries.some((wp) => wp.name.toLowerCase() === name.toLowerCase())) {
     return { ok: false, reason: `A public waypoint named "${name}" already exists.` };
   }
-  if (data.entries.length >= MAX_PUBLIC_WAYPOINTS) return { ok: false, reason: `This world already has the maximum of ${MAX_PUBLIC_WAYPOINTS} public waypoints.` };
+  if (data.entries.length >= cfg.maxPublic) return { ok: false, reason: `This world already has the maximum of ${cfg.maxPublic} public waypoints.` };
   data.seq += 1;
   const category = source.category ?? "other";
   const style = CATEGORY_STYLE[category] ?? CATEGORY_STYLE.other;
@@ -86,4 +89,11 @@ export function removePublicWaypoint(player, id) {
   data.entries = data.entries.filter((e) => e.id !== id);
   save(data);
   return { ok: true, waypoint: wp };
+}
+
+/** Operator tool: remove every public waypoint in the world. */
+export function clearAllPublicWaypoints() {
+  const count = getPublicWaypoints().length;
+  writeJSON(world, KEYS.publicWaypoints, undefined);
+  return count;
 }

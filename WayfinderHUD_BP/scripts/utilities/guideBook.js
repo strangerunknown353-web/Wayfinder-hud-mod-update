@@ -23,7 +23,7 @@ const BOOK_PAGES = [
   "§lLook & sound§r\nSettings > Appearance, or:\n/wayfinder:style position top_left|top_right|middle_left|middle_right|actionbar\n/wayfinder:style theme ocean\n/wayfinder:style status bars\n/wayfinder:style compass ribbon",
   "§lItems§r\nWayfinder Compass: use = menu, sneak = quick navigate (/wayfinder:kit)\nWaypoint Marker x4: paper, red dye, stick\nRecall Map: empty map + ender pearl\nExplorer's Journal: book + feather + ink sac",
   "§lExplore§r\nNew biomes and milestones give toasts, sounds and XP. See them in the Explorer's Journal (/wayfinder:journal).\n\nSettings > World Info: looking-at, danger radar, effects, tool durability, slime chunks."
-,  "§lData§r\n/wayfinder:reset - clear your own data\n\nSounds, particles and the trail can be switched off in Settings.\n\nOfficial Bedrock scripting only - no hacks."
+,  "§lData§r\n/wayfinder:reset - clear your own data\n/wayfinder:waypoint export | import - back up or move waypoints (or Waypoints > Export / Import)\n\nServer operators: /wayfinder:admin"
 ];
 
 /**

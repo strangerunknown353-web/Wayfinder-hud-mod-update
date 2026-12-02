@@ -20,12 +20,13 @@ import { WAYPOINT_CATEGORIES, PREFIX } from "../core/constants.js";
 import { safeRun, warnThrottled } from "../core/logger.js";
 import { openWaypointList } from "../ui/waypointUI.js";
 import { cue } from "../utilities/feedback.js";
+import { exportWaypoints, importWaypoints, describeImport } from "../navigation/waypointTransfer.js";
 
 const ACTION_ENUM = "wayfinder:waypointAction";
 const CATEGORY_ENUM = "wayfinder:waypointCategory";
 
 export function registerWaypointEnum(customCommandRegistry) {
-  customCommandRegistry.registerEnum(ACTION_ENUM, ["add", "remove", "list", "clear", "goto", "info", "link", "favorite", "near"]);
+  customCommandRegistry.registerEnum(ACTION_ENUM, ["add", "remove", "list", "clear", "goto", "info", "link", "favorite", "near", "export", "import"]);
   customCommandRegistry.registerEnum(CATEGORY_ENUM, WAYPOINT_CATEGORIES);
 }
 
@@ -132,6 +133,27 @@ export function registerWaypointCommand(customCommandRegistry) {
             if (waypoint.link) {
               player.sendMessage(`§7Linked: §fX: ${Math.floor(waypoint.link.x)}  Z: ${Math.floor(waypoint.link.z)}  (${getDimensionLabel(waypoint.link.dimension)})`);
             }
+            return;
+          }
+
+          // 2.0 Step 5: text backup / transfer
+          if (action === "export") {
+            if (getWaypoints(player).length === 0) {
+              player.sendMessage(`${PREFIX}You have no waypoints to export.`);
+              return;
+            }
+            player.sendMessage(`${PREFIX}Your waypoint code (copy it; import with §e/wayfinder:waypoint import "<code>"§f):`);
+            player.sendMessage(exportWaypoints(player));
+            return;
+          }
+          if (action === "import") {
+            if (!name) {
+              player.sendMessage(`${PREFIX}Usage: §e/wayfinder:waypoint import "<code>"§f - or use Export / Import in the waypoint menu.`);
+              return;
+            }
+            const r = importWaypoints(player, name);
+            player.sendMessage(`${PREFIX}${describeImport(r)}`);
+            cue(player, r.added > 0 ? "waypointAdd" : "error");
             return;
           }
 

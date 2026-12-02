@@ -10,7 +10,7 @@
 //   3. Kick off world-load startup work (legacy cleanup + HUD loop) once the
 //      world has actually finished loading.
 //
-// See ARCHITECTURE.md for the full module map and the reasoning behind it.
+// See README.md (Architecture section) for the full module map and the reasoning behind it.
 // ---------------------------------------------------------------------------
 
 import { system, world } from "@minecraft/server";

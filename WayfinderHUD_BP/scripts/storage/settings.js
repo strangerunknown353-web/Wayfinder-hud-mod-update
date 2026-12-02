@@ -1,7 +1,7 @@
 // storage/settings.js
 // ---------------------------------------------------------------------------
 // Per-player settings, with a small in-memory read cache (Step 4 performance
-// fix - see ARCHITECTURE.md).
+// fix - see README.md (Architecture section)).
 //
 // Before Step 4, getSettings() was called by the fast, medium, AND slow HUD
 // tiers separately, every single tick they each ran - meaning a full

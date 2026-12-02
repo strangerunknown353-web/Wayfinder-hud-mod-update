@@ -58,7 +58,7 @@ Final deliverables (after Step 5): `Wayfinder_HUD_v2.mcaddon`, `WayfinderHUD_BP.
 - Lifetime statistics (distance per dimension, deaths, biomes found, waypoints visited) and milestones with rewards and effects
 - Mob danger radar (hostile count nearby), status-effect and tool-durability readouts
 
-## Step 5: Admin, polish & release
+## Step 5: Admin, polish & release ✅
 - Server/admin config: feature lock-outs, waypoint limits, public-waypoint permissions
 - Import/export waypoints as text, localisation-ready strings
 - Full audit and stress test, README, final changelog

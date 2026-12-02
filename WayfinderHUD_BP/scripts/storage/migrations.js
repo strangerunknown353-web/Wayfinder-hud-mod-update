@@ -103,7 +103,7 @@ const DEFAULT_SETTINGS = {
   compassStyle: "arrow", // "arrow" | "strip"
   biome: true,
   time: true,
-  weather: false, // Step 4, opt-in - see ARCHITECTURE.md for the Dimension.getWeather() pre-release caveat
+  weather: false, // Step 4, opt-in - see README.md (Architecture section) for the Dimension.getWeather() pre-release caveat
   moonPhase: false, // Step 4, opt-in
   statusHealth: false, // Step 4: replaces the single Step 2/3 `status` toggle - see migration below
   statusHunger: false,

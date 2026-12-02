@@ -16,7 +16,6 @@
 import {
   KEYS,
   WAYPOINTS_VERSION,
-  MAX_WAYPOINTS,
   MAX_WAYPOINT_NAME_LENGTH,
   MAX_WAYPOINT_NOTE_LENGTH,
   DEFAULT_WAYPOINT_CATEGORY,
@@ -26,6 +25,7 @@ import {
 } from "../core/constants.js";
 import { distance2D } from "../utilities/geometry.js";
 import { addStat } from "../player/lifetimeStats.js";
+import { getMaxWaypoints } from "../storage/worldConfig.js";
 import { readRaw, writeRaw, readJSON, writeJSON, isValidVector3 } from "../storage/dynamicProperties.js";
 import { migrateWaypoints } from "../storage/migrations.js";
 import { safeRun } from "../core/logger.js";
@@ -85,8 +85,9 @@ export function addWaypoint(player, rawName, location, dimensionId, category, cr
   if (entries.some((wp) => wp.name.toLowerCase() === name.toLowerCase())) {
     return { ok: false, reason: `You already have a waypoint named "${name}". Remove it first or pick a different name.` };
   }
-  if (entries.length >= MAX_WAYPOINTS) {
-    return { ok: false, reason: `You've reached the limit of ${MAX_WAYPOINTS} waypoints. Remove one first with /wayfinder:waypoint remove <name>.` };
+  const limit = getMaxWaypoints(); // 2.0 Step 5: server-configurable (<= MAX_WAYPOINTS)
+  if (entries.length >= limit) {
+    return { ok: false, reason: `You've reached the limit of ${limit} waypoints. Remove one first with /wayfinder:waypoint remove <name>.` };
   }
 
   const waypoint = {

@@ -12,7 +12,7 @@
 // wrapped in the same defensive safeRun as everything else, specifically
 // BECAUSE a future signature change would degrade to "weather line
 // disappears" rather than a crash - but this is flagged clearly in
-// ARCHITECTURE.md as the one environmental reading that might need
+// README.md (Architecture section) as the one environmental reading that might need
 // revisiting if a future Minecraft update changes it.
 //
 // Moon phase (world.getMoonPhase()) carries no such caveat and is treated

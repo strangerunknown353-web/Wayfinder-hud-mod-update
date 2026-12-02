@@ -31,9 +31,11 @@ import { getSettings, applySettingsPatch } from "../storage/settings.js";
 import { markDirty } from "../player/playerCache.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { cue } from "../utilities/feedback.js";
+import { getMaxWaypoints, getConfig } from "../storage/worldConfig.js";
+import { exportWaypoints, importWaypoints, describeImport } from "../navigation/waypointTransfer.js";
 import { showToast } from "../hud/toast.js";
 import { waypointLabel, distanceText, coordsText, titleCase, COLOR_KEYS, ICON_KEYS, colorOptions, iconOptions } from "./uiFormat.js";
-import { WAYPOINT_CATEGORIES, DEFAULT_WAYPOINT_CATEGORY, MAX_WAYPOINTS, MAX_WAYPOINT_NAME_LENGTH, WAYPOINT_SORTS, PREFIX } from "../core/constants.js";
+import { WAYPOINT_CATEGORIES, DEFAULT_WAYPOINT_CATEGORY, MAX_WAYPOINT_NAME_LENGTH, WAYPOINT_SORTS, PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
 
 const DIMENSIONS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
@@ -59,7 +61,7 @@ export async function openWaypointList(player, filter = {}) {
   const form = new ActionFormData()
     .title("Wayfinder Waypoints")
     .body(
-      `${all.length}/${MAX_WAYPOINTS} waypoints · sorted by §e${settings.waypointSort}§r` +
+      `${all.length}/${getMaxWaypoints()} waypoints · sorted by §e${settings.waypointSort}§r` +
         (filterText ? `\nShowing ${entries.length} matching ${filterText}` : "") +
         (all.length === 0 ? "\n\nYou don't have any waypoints yet." : "")
     );
@@ -82,6 +84,7 @@ export async function openWaypointList(player, filter = {}) {
     add(`${waypointLabel(wp)}\n§8${titleCase(wp.category)} · ${distanceText(player, wp)}`, undefined, () => openWaypointDetail(player, wp.id));
   }
   if (filterText) add("§7Clear Filter", undefined, () => openWaypointList(player));
+  add("Export / Import\n§8Back up or move waypoints", "textures/items/paper", () => openTransfer(player));
   if (all.length > 0) add("§cClear All", "textures/blocks/barrier", () => openConfirmClearAll(player));
 
   const response = await safeShowForm(`ui:waypointList:${player.id}`, () => form.show(player));
@@ -135,8 +138,8 @@ export async function openWaypointDetail(player, waypointId) {
     if (r.ok) cue(player, "favorite");
     return openWaypointDetail(player, wp.id);
   });
-  add("Share with a Player", "textures/items/paper", () => openShareWaypoint(player, wp.id));
-  add("Publish as Public Waypoint", "textures/items/map_filled", () => openPublishWaypoint(player, wp.id));
+  if (getConfig().allowSharing) add("Share with a Player", "textures/items/paper", () => openShareWaypoint(player, wp.id));
+  if (getConfig().allowPublic) add("Publish as Public Waypoint", "textures/items/map_filled", () => openPublishWaypoint(player, wp.id));
   if (wp.category === "portal" || wp.link) {
     add(wp.link ? "Re-link Other Side Here" : "Link Other Side Here", "textures/blocks/portal", () => {
       const result = linkWaypoint(player, wp.name, player.location, player.dimension.id);
@@ -154,8 +157,8 @@ export async function openWaypointDetail(player, waypointId) {
 }
 
 export async function openCreateWaypoint(player) {
-  if (getWaypoints(player).length >= MAX_WAYPOINTS) {
-    player.sendMessage(`${PREFIX}You've reached the limit of ${MAX_WAYPOINTS} waypoints. Delete one first.`);
+  if (getWaypoints(player).length >= getMaxWaypoints()) {
+    player.sendMessage(`${PREFIX}You've reached the limit of ${getMaxWaypoints()} waypoints. Delete one first.`);
     cue(player, "error");
     return;
   }
@@ -279,6 +282,10 @@ async function openShareWaypoint(player, waypointId) {
 /** Shared by the UI and /wayfinder:share. */
 export function shareWaypointWith(player, recipient, wp) {
   safeRun(`share:${player.id}`, () => {
+    if (!getConfig().allowSharing) {
+      player.sendMessage(`${PREFIX}Waypoint sharing is disabled on this server.`);
+      return;
+    }
     const result = sendShare(player, recipient, wp);
     if (!result.ok) {
       player.sendMessage(`${PREFIX}${result.reason}`);
@@ -339,3 +346,21 @@ export async function openConfirmClearAll(player) {
   });
 }
 
+
+/** 2.0 Step 5: export (copyable code in a text field) / import (paste a code). */
+async function openTransfer(player) {
+  const code = getWaypoints(player).length > 0 ? exportWaypoints(player) : "";
+  const form = new ModalFormData()
+    .title("Export / Import")
+    .textField("§lExport§r - select and copy this code to back up or share ALL your waypoints:", "you have no waypoints", { defaultValue: code })
+    .textField("§lImport§r - paste a Wayfinder code (WF2|...) here and press Submit:", "WF2|...", { defaultValue: "" });
+  const r = await safeShowForm(`ui:transfer:${player.id}`, () => form.show(player));
+  if (wasCancelled(r)) return;
+  const pasted = String(r.formValues[1] ?? "").trim();
+  if (pasted.length === 0) return;
+  safeRun(`ui:transfer:import:${player.id}`, () => {
+    const result = importWaypoints(player, pasted);
+    player.sendMessage(`${PREFIX}${describeImport(result)}`);
+    cue(player, result.added > 0 ? "waypointAdd" : "error");
+  });
+}

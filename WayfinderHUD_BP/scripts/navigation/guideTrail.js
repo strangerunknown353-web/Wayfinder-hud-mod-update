@@ -19,6 +19,7 @@
 import { system } from "@minecraft/server";
 import { TUNING, TRAIL_STYLES } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
+import { getConfig } from "../storage/worldConfig.js";
 
 const BEAM_PARTICLE = "minecraft:villager_happy";
 
@@ -26,6 +27,7 @@ export function drawGuidance(player, target, settings) {
   if (!target || target.dimension !== player.dimension.id) return;
   if (typeof player.spawnParticle !== "function") return;
   if (!settings.guideTrail && !settings.targetBeam) return;
+  if (!getConfig().allowTrail) return;
 
   safeRun(`trail:${player.id}`, () => {
     const from = player.location;
