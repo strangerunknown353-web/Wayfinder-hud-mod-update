@@ -33,34 +33,50 @@ export function getSettings(player) {
   return settings;
 }
 
+// 2.0: change listeners, so the HUD can refresh immediately after a
+// settings change instead of waiting up to 3s for the slow tier to notice.
+const changeListeners = [];
+
+/** Registers fn(player, settings) to be called after every settings write. */
+export function onSettingsChanged(fn) {
+  changeListeners.push(fn);
+}
+
+/**
+ * Every write is normalized through migrateSettings (2.0 fix). In 1.x only
+ * setRadarMaxDistance normalized; applySettingsPatch/setStyleSetting saved
+ * whatever they were given, so an out-of-range slider value or a bad enum
+ * could be persisted and only corrected on the next read.
+ */
 function saveSettings(player, settings) {
-  writeJSON(player, KEYS.settings, settings);
-  settingsCache.set(player.id, settings);
+  const normalized = migrateSettings(settings);
+  writeJSON(player, KEYS.settings, normalized);
+  settingsCache.set(player.id, normalized);
+  for (const fn of changeListeners) {
+    try {
+      fn(player, normalized);
+    } catch {
+      // a listener must never be able to break a settings write
+    }
+  }
+  return normalized;
 }
 
 /** Sets a single boolean toggle (see migrations.js#BOOLEAN_SETTING_KEYS for valid keys). */
 export function setBooleanSetting(player, key, value) {
-  const settings = { ...getSettings(player), [key]: !!value };
-  saveSettings(player, settings);
-  return settings;
+  return saveSettings(player, { ...getSettings(player), [key]: !!value });
 }
 
 /** Sets one of the small enum-valued style settings. Caller validates `value` is legal for `key`. */
 export function setStyleSetting(player, key, value) {
-  const settings = { ...getSettings(player), [key]: value };
-  saveSettings(player, settings);
-  return settings;
+  return saveSettings(player, { ...getSettings(player), [key]: value });
 }
 
 /** Sets radarMaxDistance, clamped to [TUNING.radarMinDistance, TUNING.radarMaxDistanceLimit]. */
 export function setRadarMaxDistance(player, value) {
-  // Re-run through migrateSettings' clamp logic by writing the raw value and
-  // letting the next read normalize it - simplest way to keep exactly one
-  // place (migrations.js) responsible for the clamp bounds.
-  const settings = { ...getSettings(player), radarMaxDistance: value };
-  const normalized = migrateSettings(settings);
-  saveSettings(player, normalized);
-  return normalized;
+  // saveSettings normalizes through migrateSettings, so migrations.js stays
+  // the single place responsible for the clamp bounds.
+  return saveSettings(player, { ...getSettings(player), radarMaxDistance: value });
 }
 
 export function resetSettings(player) {
@@ -69,9 +85,7 @@ export function resetSettings(player) {
 
 /** Applies a batch of settings changes (used by HUD presets - see storage/presets.js). */
 export function applySettingsPatch(player, patch) {
-  const settings = { ...getSettings(player), ...patch };
-  saveSettings(player, settings);
-  return settings;
+  return saveSettings(player, { ...getSettings(player), ...patch });
 }
 
 /** Called on player leave to avoid leaking memory over long sessions. */

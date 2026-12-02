@@ -1,10 +1,11 @@
 // commands/presetCommand.js
 import { system, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
 import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
-import { applySettingsPatch } from "../storage/settings.js";
+import { applySettingsPatch, getSettings } from "../storage/settings.js";
 import { buildPresetSettings, PRESET_DESCRIPTIONS } from "../storage/presets.js";
 import { HUD_PRESETS, PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
+import { cue } from "../utilities/feedback.js";
 
 const ENUM_NAME = "wayfinder:preset";
 
@@ -17,7 +18,7 @@ export function registerPresetCommand(customCommandRegistry) {
     {
       ...PLAYER_COMMAND_BASE,
       name: "wayfinder:preset",
-      description: "Apply a ready-made HUD layout: minimal, explorer, survival, navigator, or full.",
+      description: "Apply a ready-made HUD layout: minimal, explorer, survival, navigator, builder, or full.",
       mandatoryParameters: [],
       optionalParameters: [{ name: "name", type: CustomCommandParamType.Enum, enumName: ENUM_NAME }]
     },
@@ -36,13 +37,14 @@ export function registerPresetCommand(customCommandRegistry) {
             return;
           }
 
-          const settings = buildPresetSettings(name);
+          const settings = buildPresetSettings(name, getSettings(player));
           if (!settings) {
             player.sendMessage(`${PREFIX}Unknown preset "${name}".`);
             return;
           }
           applySettingsPatch(player, settings);
           player.sendMessage(`${PREFIX}Applied the "${name}" preset.`);
+          cue(player, "toggleOn");
         });
       });
 

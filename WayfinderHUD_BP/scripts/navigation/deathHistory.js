@@ -6,7 +6,7 @@
 // Step 2 adds a `dimension` field per entry (see storage/migrations.js).
 // ---------------------------------------------------------------------------
 
-import { KEYS, TUNING } from "../core/constants.js";
+import { KEYS, TUNING, DEATH_HISTORY_VERSION } from "../core/constants.js";
 import { readJSON, writeJSON } from "../storage/dynamicProperties.js";
 import { migrateDeathHistory } from "../storage/migrations.js";
 
@@ -20,7 +20,7 @@ export function addDeathToHistory(player, location, dimensionId) {
   const history = getDeathHistory(player);
   history.unshift({ x: location.x, y: location.y, z: location.z, dimension: dimensionId });
   if (history.length > TUNING.maxDeathHistory) history.length = TUNING.maxDeathHistory;
-  writeJSON(player, KEYS.deathHistory, { v: 2, entries: history });
+  writeJSON(player, KEYS.deathHistory, { v: DEATH_HISTORY_VERSION, entries: history });
 }
 
 /**
@@ -31,5 +31,5 @@ export function addDeathToHistory(player, location, dimensionId) {
  * next read rather than pointing at stale/deleted data.
  */
 export function clearDeathHistory(player) {
-  writeJSON(player, KEYS.deathHistory, { v: 2, entries: [] });
+  writeJSON(player, KEYS.deathHistory, { v: DEATH_HISTORY_VERSION, entries: [] });
 }

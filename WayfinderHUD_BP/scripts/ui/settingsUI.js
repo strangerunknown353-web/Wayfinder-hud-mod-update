@@ -20,13 +20,26 @@ import { openWaypointList } from "./waypointUI.js";
 import { clearAllPlayerData } from "../commands/resetCommand.js";
 import { TUNING, PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
+import { cue } from "../utilities/feedback.js";
 
-const CATEGORIES = ["HUD", "Navigation", "Player", "Environment", "Radar", "Waypoints", "Performance", "Advanced"];
+const CATEGORIES = ["HUD", "Navigation", "Player", "Environment", "Radar", "Feedback", "Waypoints", "Performance", "Advanced"];
+const CATEGORY_ICONS = {
+  HUD: "textures/items/compass_item",
+  Navigation: "textures/items/map_filled",
+  Player: "textures/items/apple_golden",
+  Environment: "textures/items/clock_item",
+  Radar: "textures/items/ender_eye",
+  Feedback: "textures/items/record_cat",
+  Waypoints: "textures/items/map_empty",
+  Performance: "textures/items/redstone_dust",
+  Advanced: "textures/blocks/barrier"
+};
 
 export async function openSettingsMenu(player) {
   const form = new ActionFormData().title("Wayfinder Settings").body("Choose a category.");
-  for (const category of CATEGORIES) form.button(category);
+  for (const category of CATEGORIES) form.button(category, CATEGORY_ICONS[category]);
 
+  cue(player, "menuOpen");
   const response = await safeShowForm(`ui:settingsMenu:${player.id}`, () => form.show(player));
   if (wasCancelled(response)) return;
 
@@ -52,17 +65,23 @@ async function openCategoryForm(player, category) {
       .dropdown("Coordinates Format", ["Compact", "Full"], { defaultValueIndex: settings.coordinatesFormat === "full" ? 1 : 0 })
       .toggle("Compass", { defaultValue: settings.compass })
       .dropdown("Compass Style", ["Arrow", "Strip"], { defaultValueIndex: settings.compassStyle === "strip" ? 1 : 0 })
+      .toggle("Heading in Degrees", { defaultValue: settings.compassDegrees })
+      .toggle("Chunk Info", { defaultValue: settings.chunkInfo })
+      .toggle("Nether / Overworld Coordinates", { defaultValue: settings.netherCoords })
       .dropdown("HUD Density", ["Compact", "Normal", "Detailed"], { defaultValueIndex: ["compact", "normal", "detailed"].indexOf(settings.density) })
       .dropdown("Symbols", ["Icons", "Text"], { defaultValueIndex: settings.symbolStyle === "text" ? 1 : 0 });
 
     const response = await safeShowForm(`ui:settings:hud:${player.id}`, () => form.show(player));
     if (wasCancelled(response)) return;
-    const [coordinates, coordinatesFormatIndex, compass, compassStyleIndex, densityIndex, symbolStyleIndex] = response.formValues;
+    const [coordinates, coordinatesFormatIndex, compass, compassStyleIndex, compassDegrees, chunkInfo, netherCoords, densityIndex, symbolStyleIndex] = response.formValues;
     applySettingsPatch(player, {
       coordinates,
       coordinatesFormat: coordinatesFormatIndex === 1 ? "full" : "compact",
       compass,
       compassStyle: compassStyleIndex === 1 ? "strip" : "arrow",
+      compassDegrees,
+      chunkInfo,
+      netherCoords,
       density: ["compact", "normal", "detailed"][densityIndex] ?? "normal",
       symbolStyle: symbolStyleIndex === 1 ? "text" : "icons"
     });
@@ -71,12 +90,13 @@ async function openCategoryForm(player, category) {
       .toggle("Home", { defaultValue: settings.home })
       .toggle("Death Location", { defaultValue: settings.death })
       .toggle("Active Target", { defaultValue: settings.waypoint })
-      .toggle("Auto-clear Target on Arrival", { defaultValue: settings.arrivalAutoDeactivate });
+      .toggle("Auto-clear Target on Arrival", { defaultValue: settings.arrivalAutoDeactivate })
+      .toggle("Arrival Chime & Effect", { defaultValue: settings.arrivalSound });
 
     const response = await safeShowForm(`ui:settings:navigation:${player.id}`, () => form.show(player));
     if (wasCancelled(response)) return;
-    const [home, death, waypoint, arrivalAutoDeactivate] = response.formValues;
-    applySettingsPatch(player, { home, death, waypoint, arrivalAutoDeactivate });
+    const [home, death, waypoint, arrivalAutoDeactivate, arrivalSound] = response.formValues;
+    applySettingsPatch(player, { home, death, waypoint, arrivalAutoDeactivate, arrivalSound });
   } else if (category === "Player") {
     form
       .toggle("Health", { defaultValue: settings.statusHealth })
@@ -84,35 +104,48 @@ async function openCategoryForm(player, category) {
       .toggle("Armor", { defaultValue: settings.statusArmor })
       .toggle("Experience Level", { defaultValue: settings.statusXp })
       .toggle("Game Mode", { defaultValue: settings.statusGameMode })
-      .toggle("Movement Info", { defaultValue: settings.movement });
+      .toggle("Movement Info", { defaultValue: settings.movement })
+      .toggle("Session Stats", { defaultValue: settings.sessionStats });
 
     const response = await safeShowForm(`ui:settings:player:${player.id}`, () => form.show(player));
     if (wasCancelled(response)) return;
-    const [statusHealth, statusHunger, statusArmor, statusXp, statusGameMode, movement] = response.formValues;
-    applySettingsPatch(player, { statusHealth, statusHunger, statusArmor, statusXp, statusGameMode, movement });
+    const [statusHealth, statusHunger, statusArmor, statusXp, statusGameMode, movement, sessionStats] = response.formValues;
+    applySettingsPatch(player, { statusHealth, statusHunger, statusArmor, statusXp, statusGameMode, movement, sessionStats });
   } else if (category === "Environment") {
     form
       .toggle("Biome", { defaultValue: settings.biome })
       .toggle("Time", { defaultValue: settings.time })
+      .dropdown("Clock Format", ["24-hour", "12-hour"], { defaultValueIndex: settings.timeFormat === "12h" ? 1 : 0 })
       .toggle("Weather", { defaultValue: settings.weather })
-      .toggle("Moon Phase", { defaultValue: settings.moonPhase });
+      .toggle("Moon Phase", { defaultValue: settings.moonPhase })
+      .toggle("Light Level", { defaultValue: settings.lightLevel });
 
     const response = await safeShowForm(`ui:settings:environment:${player.id}`, () => form.show(player));
     if (wasCancelled(response)) return;
-    const [biome, time, weather, moonPhase] = response.formValues;
-    applySettingsPatch(player, { biome, time, weather, moonPhase });
+    const [biome, time, timeFormatIndex, weather, moonPhase, lightLevel] = response.formValues;
+    applySettingsPatch(player, { biome, time, timeFormat: timeFormatIndex === 1 ? "12h" : "24h", weather, moonPhase, lightLevel });
   } else if (category === "Radar") {
     form
       .toggle("Radar", { defaultValue: settings.radar })
       .toggle("Show Names", { defaultValue: settings.radarShowNames })
       .toggle("Show Distance", { defaultValue: settings.radarShowDistance })
       .toggle("Show Direction", { defaultValue: settings.radarShowDirection })
-      .slider("Max Distance", TUNING.radarMinDistance, TUNING.radarMaxDistanceLimit, { defaultValue: settings.radarMaxDistance, valueStep: 8 });
+      .slider("Max Distance", TUNING.radarMinDistance, TUNING.radarMaxDistanceLimit, { defaultValue: settings.radarMaxDistance, valueStep: 8 })
+      .slider("Players Shown", 1, TUNING.radarMaxEntriesLimit, { defaultValue: settings.radarMaxEntries, valueStep: 1 });
 
     const response = await safeShowForm(`ui:settings:radar:${player.id}`, () => form.show(player));
     if (wasCancelled(response)) return;
-    const [radar, radarShowNames, radarShowDistance, radarShowDirection, radarMaxDistance] = response.formValues;
-    applySettingsPatch(player, { radar, radarShowNames, radarShowDistance, radarShowDirection, radarMaxDistance });
+    const [radar, radarShowNames, radarShowDistance, radarShowDirection, radarMaxDistance, radarMaxEntries] = response.formValues;
+    applySettingsPatch(player, { radar, radarShowNames, radarShowDistance, radarShowDirection, radarMaxDistance, radarMaxEntries });
+  } else if (category === "Feedback") {
+    form
+      .toggle("Sounds (only you hear them)", { defaultValue: settings.sounds })
+      .toggle("Particle Effects", { defaultValue: settings.particles });
+
+    const response = await safeShowForm(`ui:settings:feedback:${player.id}`, () => form.show(player));
+    if (wasCancelled(response)) return;
+    const [sounds, particles] = response.formValues;
+    applySettingsPatch(player, { sounds, particles });
   } else if (category === "Performance") {
     form.dropdown("Update Profile", ["Performance", "Balanced", "Responsive"], {
       defaultValueIndex: ["performance", "balanced", "responsive"].indexOf(settings.updateProfile)
@@ -125,6 +158,7 @@ async function openCategoryForm(player, category) {
   }
 
   player.sendMessage(`${PREFIX}${category} settings updated.`);
+  cue(player, "toggleOn");
 }
 
 async function openAdvancedCategory(player) {

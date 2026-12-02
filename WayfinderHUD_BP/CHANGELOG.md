@@ -1,5 +1,54 @@
 # Changelog
 
+## [2.0.0] (in progress), Step 1 of 5: core engine 2.0, main menu & feedback
+
+See `PLAN.md` at the repository root for the full five-step v2.0.0 roadmap.
+
+### Fixed
+- **HUD no longer fades while standing still.** The Bedrock action bar fades a few seconds after the last
+  update, and 1.x skipped re-sending unchanged text. The renderer now re-sends at least every 1.5s.
+- `/wayfinder:map` off → on now re-renders immediately (it previously stayed blank until a value changed).
+- Settings changes (commands, menus, presets) now show on the HUD within 0.5s instead of up to 3s.
+- Every settings write is validated/normalized. Previously only the radar-distance command clamped values.
+- Applying a preset no longer resets personal preferences (symbol style, update profile, clock format,
+  sounds/particles, radar range and count, arrival options).
+- The death message pointed to `/death`, which doesn't exist. It now shows the coordinates and the
+  correct `/wayfinder:target death` command.
+- Home/Death lines are no longer duplicated when the same place is the active target.
+- Storage envelopes now use the version constants instead of hard-coded `v: 2`.
+
+### Improved
+- **Read cache**: all dynamic-property reads go through a write-through cache, so steady-state HUD
+  ticks no longer hit native storage at all (previously ~5 reads per player per second).
+- **HUD module registry** (`hud/hudModules.js`): every HUD line is one declarative entry with its own
+  tier, density level and error isolation. One failing readout now hides only its own line.
+- Cross-dimension targets show distance + direction to the estimated point, e.g. `~85m ↗NE (Overworld)`.
+- Long distances shown as `1.2km`; height hint `▲12`/`▼12` when within 64m of the target.
+- `/wayfinder:target` detail shows signed vertical offset and straight-line distance.
+- Settings/category buttons now have icons.
+- Guide book v2 (new pages), delivered once to returning players; dropped at your feet if inventory is full.
+
+### Added
+- `/wayfinder:menu`: main menu hub (Navigate to…, Waypoints, Set Home, Presets, Settings, Show/Hide HUD,
+  Where Am I?, Guide Book, About).
+- Quick target picker: Home, last death and every waypoint with live distance, nearest first.
+- `/wayfinder:whereami`: full position readout (coords, facing + degrees, chunk, biome, linked coords, session).
+- New HUD lines: heading in degrees, chunk info, Nether↔Overworld coordinates, light level (with a
+  mob-spawn warning at 0), session stats (play time + distance travelled, teleports excluded).
+- 12-hour clock (`/wayfinder:style time 12h` or Settings → Environment).
+- Radar "players shown" setting (1–5, was fixed at 2).
+- `builder` preset. `explorer`, `navigator` and `full` presets include the new lines.
+- **Feedback system** (`utilities/feedback.js`): 12 sound cues (only you hear them) and particle bursts
+  for arrival, set home, new/removed waypoint, target set/cleared, menus, toggles, death and welcome.
+- Arrival title animation ("✓ Arrived at …") with chime + particles.
+- Settings → Feedback category (sounds / particles toggles).
+- One-time "updated to 2.0" chat notice for returning players; welcome message for new players.
+
+### Storage
+- Settings schema v3 → v4 (lazy, per-player, additive): every new field defaults when absent, so 1.6
+  players keep all their choices and see no new HUD lines until they opt in.
+- New keys: `wayfinder:lastSeenVersion`, `wayfinder:guideBookVersion` (both cleared by `/wayfinder:reset`).
+
 ## [1.6.0] — Step 5: FINAL RELEASE
 
 This is a stability, audit, and polish release — no major new features, per this step's own explicit

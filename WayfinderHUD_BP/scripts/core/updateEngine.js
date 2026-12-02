@@ -24,6 +24,8 @@ import { cleanupLegacyState } from "./legacyCleanup.js";
 import { pruneOrphanedCaches } from "../player/playerCache.js";
 import { pruneOrphanedVisibility } from "../player/playerState.js";
 import { pruneOrphanedSettingsCache } from "../storage/settings.js";
+import { pruneCachedReads } from "../storage/dynamicProperties.js";
+import { pruneOrphanedSessions } from "../player/sessionStats.js";
 import { TUNING } from "./constants.js";
 
 let started = false;
@@ -45,6 +47,8 @@ function verySlowTick() {
   pruneOrphanedCaches(onlineIds);
   pruneOrphanedVisibility(onlineIds);
   pruneOrphanedSettingsCache(onlineIds);
+  pruneCachedReads(onlineIds);
+  pruneOrphanedSessions(onlineIds);
 }
 
 export function startUpdateEngine() {

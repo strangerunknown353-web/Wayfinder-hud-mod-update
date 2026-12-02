@@ -13,7 +13,7 @@
 // navigation/activeTarget.js).
 // ---------------------------------------------------------------------------
 
-import { KEYS, MAX_WAYPOINTS, MAX_WAYPOINT_NAME_LENGTH, DEFAULT_WAYPOINT_CATEGORY } from "../core/constants.js";
+import { KEYS, WAYPOINTS_VERSION, MAX_WAYPOINTS, MAX_WAYPOINT_NAME_LENGTH, DEFAULT_WAYPOINT_CATEGORY } from "../core/constants.js";
 import { readRaw, writeRaw, readJSON, writeJSON, isValidVector3 } from "../storage/dynamicProperties.js";
 import { migrateWaypoints } from "../storage/migrations.js";
 import { safeRun } from "../core/logger.js";
@@ -25,7 +25,7 @@ export function getWaypoints(player) {
 }
 
 function saveWaypoints(player, entries) {
-  writeJSON(player, KEYS.waypoints, { v: 2, entries });
+  writeJSON(player, KEYS.waypoints, { v: WAYPOINTS_VERSION, entries });
 }
 
 /**

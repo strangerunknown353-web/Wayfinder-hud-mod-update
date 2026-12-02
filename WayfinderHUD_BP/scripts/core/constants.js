@@ -11,9 +11,16 @@
 // version") so a schema change in one feature never forces an unrelated
 // migration pass over another. storage/migrations.js reads these.
 export const DEATH_HISTORY_VERSION = 2; // v2 (Step 2): added `dimension` per entry
-export const SETTINGS_VERSION = 3; // v3 (Step 4): status broken into independent toggles, density, update profile, radar filters
+export const SETTINGS_VERSION = 4; // v4 (2.0 Step 1): degrees, chunk, nether coords, light, session, time format, radar entries, arrival sound
 export const WAYPOINTS_VERSION = 2; // v2 (Step 3): added id, category, createdAtTick, optional link
 export const HOME_VERSION = 1; // v1 (Step 2): home became a JSON envelope with `dimension`
+
+// Addon version - shown in the menu/About screen and used by the onboarding
+// flow (player/onboarding.js) to send a one-time "updated" notice and a
+// refreshed guide book to returning players.
+export const ADDON_VERSION = "2.0.0";
+export const ADDON_VERSION_CODE = 20000; // major*10000 + minor*100 + patch
+export const GUIDE_BOOK_VERSION = 2; // bump whenever the guide book's pages change
 
 // Legacy scoreboard objective id used by Wayfinder HUD v1.1.0 and earlier.
 // v1.2.0+ no longer creates or uses this objective (see core/legacyCleanup.js),
@@ -32,7 +39,10 @@ export const KEYS = {
   settings: "wayfinder:settings",
   waypoints: "wayfinder:waypoints",
   waypointSeq: "wayfinder:waypointSeq",
-  activeTarget: "wayfinder:activeTarget"
+  activeTarget: "wayfinder:activeTarget",
+  // 2.0: per-player onboarding state (see player/onboarding.js)
+  lastSeenVersion: "wayfinder:lastSeenVersion",
+  guideBookVersion: "wayfinder:guideBookVersion"
 };
 
 // Overworld is used as the assumed dimension when migrating pre-Step-2 data
@@ -69,11 +79,20 @@ export const TUNING = {
   radarRadius: 64, // default; per-player configurable via settings.radarMaxDistance
   radarMinDistance: 8,
   radarMaxDistanceLimit: 128, // hard ceiling - see storage/migrations.js clamp
-  radarMaxEntries: 2,
+  radarMaxEntries: 2, // default; per-player configurable via settings.radarMaxEntries
+  radarMaxEntriesLimit: 5,
   maxDeathHistory: 5,
   // Radius (blocks, horizontal+vertical combined via 3D distance) within
   // which a player is considered to have "arrived" at their active target.
   arrivalRadius: 10,
+  // The Bedrock action bar fades out a few seconds after the last
+  // setActionBar call. 1.x skipped re-sending unchanged text, which made the
+  // HUD of a player standing still fade away. The renderer now re-sends the
+  // same text at least this often (2.0 fix - see hud/hudRenderer.js).
+  renderKeepAliveTicks: 30,
+  // Session-stats movement sampling: a single medium-tier step longer than
+  // this (blocks) is treated as a teleport/respawn, not travel.
+  teleportThreshold: 60,
   // How many ticks must pass before we log the *same* recurring error again.
   // Prevents one broken player/entity from spamming the content log every tick.
   errorLogThrottleTicks: 20 * 30 // 30 seconds
@@ -95,6 +114,9 @@ export const DEFAULT_UPDATE_PROFILE = "balanced";
 export const DENSITY_LEVELS = ["compact", "normal", "detailed"];
 export const DEFAULT_DENSITY = "normal";
 
-export const HUD_PRESETS = ["minimal", "explorer", "survival", "navigator", "full"];
+export const HUD_PRESETS = ["minimal", "explorer", "survival", "navigator", "builder", "full"];
+
+export const TIME_FORMATS = ["24h", "12h"];
+export const DEFAULT_TIME_FORMAT = "24h";
 
 export const PREFIX = "§b[Wayfinder]§f ";

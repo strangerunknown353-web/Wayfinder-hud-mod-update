@@ -32,6 +32,7 @@ import { setActiveTargetWaypointById } from "../navigation/activeTarget.js";
 import { getDimensionLabel } from "../utilities/dimension.js";
 import { WAYPOINT_CATEGORIES, DEFAULT_WAYPOINT_CATEGORY, MAX_WAYPOINTS, PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
+import { cue } from "../utilities/feedback.js";
 
 function categoryLabel(category) {
   return category.charAt(0).toUpperCase() + category.slice(1);
@@ -100,6 +101,7 @@ export async function openWaypointDetail(player, waypointId) {
   if (action === "navigate") {
     setActiveTargetWaypointById(player, wp.id);
     player.sendMessage(`${PREFIX}Active target set to "${wp.name}".`);
+    cue(player, "targetSet");
     return;
   }
   if (action === "rename") {
@@ -138,6 +140,7 @@ export async function openCreateWaypoint(player) {
   safeRun(`ui:createWaypoint:save:${player.id}`, () => {
     const result = addWaypoint(player, name, player.location, player.dimension.id, category, system.currentTick);
     player.sendMessage(result.ok ? `${PREFIX}Waypoint "${name.trim()}" created.` : `${PREFIX}${result.reason}`);
+    cue(player, result.ok ? "waypointAdd" : "error");
   });
 }
 
@@ -178,6 +181,7 @@ export async function openConfirmDelete(player, waypointId) {
   safeRun(`ui:confirmDelete:save:${player.id}`, () => {
     const result = removeWaypointById(player, wp.id);
     player.sendMessage(result.ok ? `${PREFIX}Waypoint "${wp.name}" removed.` : `${PREFIX}${result.reason}`);
+    cue(player, result.ok ? "waypointRemove" : "error");
   });
 }
 

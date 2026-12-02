@@ -11,6 +11,8 @@ import { system, CustomCommandStatus } from "@minecraft/server";
 import { getCommandPlayer, PLAYER_COMMAND_BASE } from "./shared.js";
 import { KEYS, PREFIX } from "../core/constants.js";
 import { writeRaw } from "../storage/dynamicProperties.js";
+import { markDirty } from "../player/playerCache.js";
+import { clearSession } from "../player/sessionStats.js";
 import { setHudVisible } from "../player/playerState.js";
 import { resetSettings } from "../storage/settings.js";
 import { HudRenderer } from "../hud/hudRenderer.js";
@@ -25,7 +27,11 @@ export function clearAllPlayerData(player) {
   writeRaw(player, KEYS.waypoints, undefined);
   writeRaw(player, KEYS.waypointSeq, undefined);
   writeRaw(player, KEYS.activeTarget, undefined);
+  writeRaw(player, KEYS.lastSeenVersion, undefined);
+  writeRaw(player, KEYS.guideBookVersion, undefined);
   resetSettings(player);
+  clearSession(player.id);
+  markDirty(player.id);
   setHudVisible(player, true);
   HudRenderer.hide(player);
 }

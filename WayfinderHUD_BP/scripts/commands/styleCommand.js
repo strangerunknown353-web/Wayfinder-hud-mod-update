@@ -23,7 +23,8 @@ const VALID_VALUES = {
   compass: ["arrow", "strip"],
   symbols: ["icons", "text"],
   density: ["compact", "normal", "detailed"],
-  updateprofile: ["performance", "balanced", "responsive"]
+  updateprofile: ["performance", "balanced", "responsive"],
+  time: ["24h", "12h"]
 };
 
 const SETTING_KEY_MAP = {
@@ -31,7 +32,8 @@ const SETTING_KEY_MAP = {
   compass: "compassStyle",
   symbols: "symbolStyle",
   density: "density",
-  updateprofile: "updateProfile"
+  updateprofile: "updateProfile",
+  time: "timeFormat"
 };
 
 export function registerStyleEnums(customCommandRegistry) {
@@ -47,7 +49,9 @@ export function registerStyleEnums(customCommandRegistry) {
     "detailed",
     "performance",
     "balanced",
-    "responsive"
+    "responsive",
+    "24h",
+    "12h"
   ]);
 }
 
@@ -56,7 +60,7 @@ export function registerStyleCommand(customCommandRegistry) {
     {
       ...PLAYER_COMMAND_BASE,
       name: "wayfinder:style",
-      description: "Set a display style: coordinates, compass, symbols, density, or updateprofile.",
+      description: "Set a display style: coordinates, compass, symbols, density, updateprofile, or time (12h/24h).",
       mandatoryParameters: [
         { name: "setting", type: CustomCommandParamType.Enum, enumName: SETTING_ENUM },
         { name: "value", type: CustomCommandParamType.Enum, enumName: VALUE_ENUM }

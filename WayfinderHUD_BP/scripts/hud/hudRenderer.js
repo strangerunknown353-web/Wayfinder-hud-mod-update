@@ -32,7 +32,9 @@
 // bearing - see ROADMAP.md), only this file needs to change.
 // ---------------------------------------------------------------------------
 
+import { system } from "@minecraft/server";
 import { safeRun } from "../core/logger.js";
+import { TUNING } from "../core/constants.js";
 
 export const HudRenderer = {
   /**
@@ -46,9 +48,19 @@ export const HudRenderer = {
   show(player, lines, cache) {
     safeRun(`hud:render:${player.id}`, () => {
       const text = lines.join("\n");
-      if (cache && cache.lastRendered === text) return;
+      const now = system.currentTick;
+      if (cache && cache.lastRendered === text) {
+        // 2.0 fix: the action bar fades a few seconds after the last call,
+        // so unchanged text is still re-sent every renderKeepAliveTicks. In
+        // 1.x a player standing still watched their HUD fade out. An empty
+        // HUD never needs a keep-alive.
+        if (text.length === 0 || now - cache.lastRenderTick < TUNING.renderKeepAliveTicks) return;
+      }
       player.onScreenDisplay.setActionBar(text);
-      if (cache) cache.lastRendered = text;
+      if (cache) {
+        cache.lastRendered = text;
+        cache.lastRenderTick = now;
+      }
     });
   },
 

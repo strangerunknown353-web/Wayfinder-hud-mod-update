@@ -8,16 +8,68 @@
 //   - every key used anywhere in the addon is namespaced (see core/constants)
 // ---------------------------------------------------------------------------
 
-import { safeRun } from "../core/logger.js";
+import { safeRun, warnThrottled } from "../core/logger.js";
+
+// ---------------------------------------------------------------------------
+// 2.0: write-through read cache.
+//
+// In 1.x every HUD tier re-read the same dynamic properties from native
+// storage every time it ran (home, deaths, waypoints and the active target
+// were each fetched every second, per player - the active target twice,
+// because resolving a waypoint target re-read the waypoint list). Every
+// Wayfinder write goes through writeRaw() below, so we can safely remember
+// the last value read or written per (entity, key) and serve repeat reads
+// from memory. The cache is invalidated on write, cleared when a player
+// leaves (player/playerLifecycle.js) and pruned by the very-slow
+// maintenance tier (core/updateEngine.js).
+// ---------------------------------------------------------------------------
+const readCache = new Map(); // entityId -> Map<key, value>
+
+function entityCache(entity) {
+  let map = readCache.get(entity.id);
+  if (!map) {
+    map = new Map();
+    readCache.set(entity.id, map);
+  }
+  return map;
+}
 
 /** Reads a raw (string/number/boolean/Vector3) dynamic property safely. */
 export function readRaw(entity, key) {
-  return safeRun(`storage:read:${key}`, () => entity.getDynamicProperty(key), undefined);
+  const map = entityCache(entity);
+  if (map.has(key)) return map.get(key);
+  try {
+    const value = entity.getDynamicProperty(key);
+    map.set(key, value); // only successful reads are cached
+    return value;
+  } catch (err) {
+    warnThrottled(`storage:read:${key}`, err && err.message ? err.message : String(err));
+    return undefined;
+  }
 }
 
 /** Writes a raw dynamic property safely. Pass `undefined` to clear it. */
 export function writeRaw(entity, key, value) {
-  safeRun(`storage:write:${key}`, () => entity.setDynamicProperty(key, value));
+  const map = entityCache(entity);
+  let ok = false;
+  safeRun(`storage:write:${key}`, () => {
+    entity.setDynamicProperty(key, value);
+    ok = true;
+  });
+  if (ok) map.set(key, value);
+  else map.delete(key); // unknown state - force the next read to hit storage
+}
+
+/** Forgets cached reads for one entity id (player leave / data purge). */
+export function forgetCachedReads(entityId) {
+  readCache.delete(entityId);
+}
+
+/** Defense-in-depth sweep: drops cached reads for ids not in `onlineIds`. */
+export function pruneCachedReads(onlineIds) {
+  for (const entityId of readCache.keys()) {
+    if (!onlineIds.has(entityId)) readCache.delete(entityId);
+  }
 }
 
 /**

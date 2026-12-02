@@ -8,7 +8,10 @@
 // ---------------------------------------------------------------------------
 
 import { world } from "@minecraft/server";
-import { giveGuideBookIfNeeded } from "../utilities/guideBook.js";
+import { runOnboarding } from "./onboarding.js";
+import { clearSession } from "./sessionStats.js";
+import { forgetCachedReads } from "../storage/dynamicProperties.js";
+import { cue } from "../utilities/feedback.js";
 import { addDeathToHistory } from "../navigation/deathHistory.js";
 import { clearRuntimeState } from "./playerState.js";
 import { clearCache } from "./playerCache.js";
@@ -19,7 +22,7 @@ import { safeRun } from "../core/logger.js";
 export function registerPlayerLifecycle() {
   world.afterEvents.playerSpawn.subscribe((event) => {
     if (!event.initialSpawn) return;
-    safeRun(`lifecycle:spawn:${event.player.id}`, () => giveGuideBookIfNeeded(event.player));
+    safeRun(`lifecycle:spawn:${event.player.id}`, () => runOnboarding(event.player));
   });
 
   // Frees the small in-memory HUD-visibility, update-engine, and settings
@@ -31,6 +34,8 @@ export function registerPlayerLifecycle() {
     clearRuntimeState(event.playerId);
     clearCache(event.playerId);
     clearSettingsCache(event.playerId);
+    clearSession(event.playerId);
+    forgetCachedReads(event.playerId);
   });
 
   world.afterEvents.entityDie.subscribe((event) => {
@@ -39,7 +44,11 @@ export function registerPlayerLifecycle() {
 
     safeRun(`lifecycle:death:${entity.id}`, () => {
       addDeathToHistory(entity, entity.location, entity.dimension.id);
-      entity.sendMessage(`${PREFIX}Death location saved - check your HUD or type §e/death§f.`);
+      const d = entity.location;
+      entity.sendMessage(
+        `${PREFIX}Death location saved: §f${Math.floor(d.x)}, ${Math.floor(d.y)}, ${Math.floor(d.z)}§f - type §e/wayfinder:target death§f to navigate back.`
+      );
+      cue(entity, "death");
     });
   });
 }

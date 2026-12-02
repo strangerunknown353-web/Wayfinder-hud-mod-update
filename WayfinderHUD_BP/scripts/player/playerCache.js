@@ -17,9 +17,8 @@ export function getCache(player) {
   let cache = caches.get(player.id);
   if (!cache) {
     cache = {
-      fast: { posLine: null, compassLine: null },
-      medium: { homeLine: null, deathLine: null, targetLine: null, radarLines: [], movementLine: null },
-      slow: { biomeLine: null, timeLine: null, statusLines: [], weatherLine: null, moonPhaseLine: null },
+      // 2.0: one slot per HUD module id (see hud/hudModules.js) -> string[] | null
+      lines: {},
       // Arrival-detection tracking (Step 3) - runtime only, never persisted.
       // `key` identifies WHICH target we're tracking so a target change (new
       // selection, or the death target advancing to a newer death) resets
@@ -28,11 +27,13 @@ export function getCache(player) {
       // Update-profile skip counters (Step 4) - runtime only. Each tier
       // increments its own counter every time the GLOBAL interval fires and
       // only does real work when the counter reaches that player's profile
-      // divisor, then resets to 0. This is what lets "performance" mode
-      // effectively halve a specific player's update rate without creating
-      // any additional system.runInterval - see core/updateEngine.js.
+      // divisor, then resets to 0. See core/constants.js#UPDATE_PROFILES.
       skip: { fast: 0, medium: 0, slow: 0 },
-      lastRendered: null
+      // 2.0: set by a settings change; the next fast tick recomputes every
+      // module so the change is visible within 0.5s.
+      dirty: true,
+      lastRendered: null,
+      lastRenderTick: -Infinity
     };
     caches.set(player.id, cache);
   }
@@ -67,4 +68,13 @@ export function shouldRunTier(cache, tier, divisor) {
     return true;
   }
   return false;
+}
+
+/** 2.0: request a full HUD recompute + forced re-render on the next fast tick. */
+export function markDirty(playerId) {
+  const cache = caches.get(playerId);
+  if (cache) {
+    cache.dirty = true;
+    cache.lastRendered = null;
+  }
 }

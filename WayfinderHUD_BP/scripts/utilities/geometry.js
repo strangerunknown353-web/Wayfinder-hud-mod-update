@@ -21,6 +21,15 @@ export function getCompassDirection(yaw) {
   return COMPASS[index];
 }
 
+/**
+ * Converts a Bedrock yaw (0 = south, 90 = west, +/-180 = north, -90 = east)
+ * into a conventional compass heading in whole degrees (0 = north,
+ * 90 = east, 180 = south, 270 = west). 2.0 Step 1.
+ */
+export function yawToHeading(yaw) {
+  return Math.round((((yaw + 180) % 360) + 360) % 360) % 360;
+}
+
 export function getBearing(originX, originZ, targetX, targetZ) {
   const dx = targetX - originX;
   const dz = targetZ - originZ;

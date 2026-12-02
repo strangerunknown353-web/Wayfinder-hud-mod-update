@@ -23,6 +23,7 @@ import { registerSettingsEnum, registerSettingsCommand } from "./settingsCommand
 import { registerStyleEnums, registerStyleCommand } from "./styleCommand.js";
 import { registerPresetEnum, registerPresetCommand } from "./presetCommand.js";
 import { registerRadarDistanceCommand } from "./radarDistanceCommand.js";
+import { registerMenuCommands } from "./menuCommand.js";
 
 export function registerAllCommands(customCommandRegistry) {
   // Enums first - every command below that uses an Enum parameter depends on
@@ -46,4 +47,5 @@ export function registerAllCommands(customCommandRegistry) {
   registerStyleCommand(customCommandRegistry);
   registerPresetCommand(customCommandRegistry);
   registerRadarDistanceCommand(customCommandRegistry);
+  registerMenuCommands(customCommandRegistry);
 }

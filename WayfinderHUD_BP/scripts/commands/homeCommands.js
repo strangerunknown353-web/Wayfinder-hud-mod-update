@@ -7,6 +7,7 @@ import { getIcon } from "../utilities/symbols.js";
 import { getSettings } from "../storage/settings.js";
 import { PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
+import { cue } from "../utilities/feedback.js";
 
 export function registerHomeCommands(customCommandRegistry) {
   customCommandRegistry.registerCommand(
@@ -17,7 +18,9 @@ export function registerHomeCommands(customCommandRegistry) {
       system.run(() => {
         safeRun(`command:sethome:${player.id}`, () => {
           setHome(player, player.location, player.dimension.id);
-          player.sendMessage(`${PREFIX}Home waypoint saved.`);
+          const l = player.location;
+          player.sendMessage(`${PREFIX}Home saved at §f${Math.floor(l.x)}, ${Math.floor(l.y)}, ${Math.floor(l.z)}§f.`);
+          cue(player, "setHome");
         });
       });
       return { status: CustomCommandStatus.Success };

@@ -21,7 +21,9 @@ import {
   DENSITY_LEVELS,
   DEFAULT_DENSITY,
   DEFAULT_UPDATE_PROFILE,
-  UPDATE_PROFILES
+  UPDATE_PROFILES,
+  TIME_FORMATS,
+  DEFAULT_TIME_FORMAT
 } from "../core/constants.js";
 import { isValidVector3 } from "./dynamicProperties.js";
 
@@ -84,6 +86,17 @@ const DEFAULT_SETTINGS = {
   statusXp: false,
   statusGameMode: false,
   movement: false, // Step 4, opt-in
+  // --- 2.0 Step 1 additions (all opt-in except arrivalSound) ---
+  compassDegrees: false, // append exact heading in degrees to the compass line
+  chunkInfo: false, // chunk coordinates + position inside the chunk
+  netherCoords: false, // equivalent coordinates in the linked dimension (Overworld <-> Nether)
+  lightLevel: false, // light level at the player's feet, with a mob-spawn warning at 0
+  sessionStats: false, // session play time + distance travelled
+  arrivalSound: true, // play a chime on arrival at the active target
+  sounds: true, // feedback sounds for actions (utilities/feedback.js) - heard only by you
+  particles: true, // short particle bursts for actions (arrival, set home, new waypoint)
+  timeFormat: DEFAULT_TIME_FORMAT, // "24h" | "12h"
+  radarMaxEntries: TUNING.radarMaxEntries, // 1..TUNING.radarMaxEntriesLimit
   home: true,
   death: true,
   waypoint: true,
@@ -98,18 +111,26 @@ const DEFAULT_SETTINGS = {
   updateProfile: DEFAULT_UPDATE_PROFILE // "performance" | "balanced" | "responsive"
 };
 
-const BOOLEAN_SETTING_KEYS = [
+export const BOOLEAN_SETTING_KEYS = [
   "coordinates",
   "compass",
+  "compassDegrees",
+  "chunkInfo",
+  "netherCoords",
   "biome",
   "time",
   "weather",
   "moonPhase",
   ...STATUS_KEYS,
   "movement",
+  "lightLevel",
+  "sessionStats",
   "home",
   "death",
   "waypoint",
+  "arrivalSound",
+  "sounds",
+  "particles",
   "radar",
   "radarShowNames",
   "radarShowDistance",
@@ -133,6 +154,10 @@ function clamp(value, min, max) {
  * (a boolean `status` field present, but none of the five new independent
  * statusX keys yet) that old value is propagated to all five new toggles.
  * Already-migrated Step 4 data always uses its own individual fields.
+ *
+ * v3 -> v4 (2.0 Step 1) needs no special handling: every new field simply
+ * takes its default when absent, so a 1.6 player keeps every choice they
+ * made and sees no new HUD lines until they opt in.
  */
 export function migrateSettings(parsed) {
   const source = parsed && typeof parsed === "object" ? parsed : {};
@@ -153,6 +178,11 @@ export function migrateSettings(parsed) {
   result.symbolStyle = source.symbolStyle === "text" ? "text" : "icons";
   result.density = DENSITY_LEVELS.includes(source.density) ? source.density : DEFAULT_DENSITY;
   result.updateProfile = Object.keys(UPDATE_PROFILES).includes(source.updateProfile) ? source.updateProfile : DEFAULT_UPDATE_PROFILE;
+  result.timeFormat = TIME_FORMATS.includes(source.timeFormat) ? source.timeFormat : DEFAULT_TIME_FORMAT;
+
+  result.radarMaxEntries = Number.isFinite(source.radarMaxEntries)
+    ? clamp(Math.round(source.radarMaxEntries), 1, TUNING.radarMaxEntriesLimit)
+    : DEFAULT_SETTINGS.radarMaxEntries;
 
   result.radarMaxDistance = Number.isFinite(source.radarMaxDistance)
     ? clamp(Math.round(source.radarMaxDistance), TUNING.radarMinDistance, TUNING.radarMaxDistanceLimit)

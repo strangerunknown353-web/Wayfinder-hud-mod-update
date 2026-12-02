@@ -15,6 +15,7 @@
 import { TUNING } from "../core/constants.js";
 import { getBearing } from "../utilities/geometry.js";
 import { safeRun } from "../core/logger.js";
+import { formatMeters } from "../utilities/distance.js";
 
 /** @param {object} settings - must have radarShowNames/radarShowDistance/radarShowDirection/radarMaxDistance */
 export function getRadarLines(player, settings) {
@@ -38,10 +39,10 @@ export function getRadarLines(player, settings) {
 
       withDistance.sort((a, b) => a.distance - b.distance);
 
-      return withDistance.slice(0, TUNING.radarMaxEntries).map((entry) => {
+      return withDistance.slice(0, settings.radarMaxEntries ?? TUNING.radarMaxEntries).map((entry) => {
         const segments = ["§d➤"];
         if (settings.radarShowNames) segments.push(entry.name);
-        if (settings.radarShowDistance) segments.push(`${Math.round(entry.distance)}m`);
+        if (settings.radarShowDistance) segments.push(formatMeters(Math.round(entry.distance)));
         if (settings.radarShowDirection) segments.push(`${entry.bearing.arrow}${entry.bearing.label}`);
         return segments.join(" ");
       });

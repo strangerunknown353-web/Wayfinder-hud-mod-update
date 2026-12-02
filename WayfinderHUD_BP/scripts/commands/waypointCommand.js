@@ -18,6 +18,7 @@ import { getDimensionLabel } from "../utilities/dimension.js";
 import { WAYPOINT_CATEGORIES, PREFIX } from "../core/constants.js";
 import { safeRun, warnThrottled } from "../core/logger.js";
 import { openWaypointList } from "../ui/waypointUI.js";
+import { cue } from "../utilities/feedback.js";
 
 const ACTION_ENUM = "wayfinder:waypointAction";
 const CATEGORY_ENUM = "wayfinder:waypointCategory";
@@ -58,6 +59,7 @@ export function registerWaypointCommand(customCommandRegistry) {
             }
             const result = addWaypoint(player, name, player.location, player.dimension.id, category, system.currentTick);
             player.sendMessage(result.ok ? `${PREFIX}Waypoint "${name.trim()}" created.` : `${PREFIX}${result.reason}`);
+            cue(player, result.ok ? "waypointAdd" : "error");
             return;
           }
 
@@ -68,6 +70,7 @@ export function registerWaypointCommand(customCommandRegistry) {
             }
             const result = removeWaypoint(player, name);
             player.sendMessage(result.ok ? `${PREFIX}Waypoint "${name.trim()}" removed.` : `${PREFIX}${result.reason}`);
+            cue(player, result.ok ? "waypointRemove" : "error");
             return;
           }
 
@@ -104,6 +107,7 @@ export function registerWaypointCommand(customCommandRegistry) {
             }
             setActiveTargetWaypointById(player, waypoint.id);
             player.sendMessage(`${PREFIX}"${waypoint.name}" is now your active waypoint.`);
+            cue(player, "targetSet");
             return;
           }
 

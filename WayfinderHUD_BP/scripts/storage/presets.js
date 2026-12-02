@@ -45,6 +45,7 @@ export const PRESET_PATCHES = {
     moonPhase: false,
     ...ALL_OFF_STATUS,
     movement: false,
+    netherCoords: true,
     home: false,
     death: true,
     waypoint: true,
@@ -76,6 +77,8 @@ export const PRESET_PATCHES = {
     coordinates: true,
     compassStyle: "strip",
     compass: true,
+    compassDegrees: true,
+    netherCoords: true,
     biome: false,
     time: false,
     weather: false,
@@ -87,6 +90,27 @@ export const PRESET_PATCHES = {
     waypoint: true,
     radar: false,
     density: "normal"
+  },
+  // 2.0: for building and technical play - exact position, chunk borders,
+  // light level (mob-proofing), heading in degrees.
+  builder: {
+    coordinates: true,
+    coordinatesFormat: "full",
+    compass: true,
+    compassDegrees: true,
+    chunkInfo: true,
+    lightLevel: true,
+    biome: true,
+    time: true,
+    weather: false,
+    moonPhase: false,
+    ...ALL_OFF_STATUS,
+    movement: false,
+    home: true,
+    death: false,
+    waypoint: true,
+    radar: false,
+    density: "detailed"
   },
   // Everything Wayfinder supports, toggled on.
   full: {
@@ -102,6 +126,11 @@ export const PRESET_PATCHES = {
     statusXp: true,
     statusGameMode: true,
     movement: true,
+    compassDegrees: true,
+    chunkInfo: true,
+    netherCoords: true,
+    lightLevel: true,
+    sessionStats: true,
     home: true,
     death: true,
     waypoint: true,
@@ -115,15 +144,27 @@ export const PRESET_PATCHES = {
 
 export const PRESET_DESCRIPTIONS = {
   minimal: "Coordinates, direction, and active waypoint only - the smallest HUD.",
-  explorer: "Coordinates, direction, biome, time, weather, and waypoint - built for exploring.",
+  explorer: "Coordinates, Nether coords, direction, biome, time, weather, and waypoint - built for exploring.",
   survival: "Coordinates, health/food/armor/XP, time, and waypoint - built for survival play.",
-  navigator: "Compass strip, active waypoint, and coordinates - built for pure navigation.",
+  navigator: "Compass strip with degrees, active waypoint, coordinates and Nether coords - built for pure navigation.",
+  builder: "Exact coordinates, chunk info, light level and degrees - built for building and farms.",
   full: "Everything Wayfinder supports, all turned on."
 };
 
-/** Returns a complete settings object: defaults with the named preset's patch applied on top. */
-export function buildPresetSettings(presetName) {
+// 2.0: personal preferences that are NOT about HUD layout. In 1.x applying
+// a preset silently reset these to defaults too (e.g. switching preset
+// turned your symbol style or update profile back). They are now carried
+// over from the player's current settings.
+const PRESERVED_PREFERENCES = ["symbolStyle", "updateProfile", "timeFormat", "sounds", "particles", "arrivalSound", "arrivalAutoDeactivate", "radarMaxDistance", "radarMaxEntries"];
+
+/**
+ * Returns a complete settings object: defaults, then the named preset's patch,
+ * with the player's personal preferences (above) carried over from `current`.
+ */
+export function buildPresetSettings(presetName, current) {
   const patch = PRESET_PATCHES[presetName];
   if (!patch) return null;
-  return { ...defaultSettings(), ...patch };
+  const preserved = {};
+  if (current) for (const key of PRESERVED_PREFERENCES) if (key in current) preserved[key] = current[key];
+  return { ...defaultSettings(), ...preserved, ...patch };
 }

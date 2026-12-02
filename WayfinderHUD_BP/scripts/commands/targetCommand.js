@@ -10,6 +10,7 @@ import { getIcon } from "../utilities/symbols.js";
 import { getSettings } from "../storage/settings.js";
 import { PREFIX } from "../core/constants.js";
 import { safeRun } from "../core/logger.js";
+import { cue } from "../utilities/feedback.js";
 
 const ENUM_NAME = "wayfinder:targetKind";
 
@@ -56,6 +57,7 @@ export function registerTargetCommand(customCommandRegistry) {
             }
             setActiveTargetHome(player);
             player.sendMessage(`${PREFIX}Active target set to Home.`);
+            cue(player, "targetSet");
             return;
           }
 
@@ -66,6 +68,7 @@ export function registerTargetCommand(customCommandRegistry) {
             }
             setActiveTargetDeath(player);
             player.sendMessage(`${PREFIX}Active target set to your last death. This automatically tracks your MOST RECENT death if you die again.`);
+            cue(player, "targetSet");
             return;
           }
 
@@ -81,11 +84,13 @@ export function registerTargetCommand(customCommandRegistry) {
             }
             setActiveTargetWaypointById(player, waypoint.id);
             player.sendMessage(`${PREFIX}Active target set to "${waypoint.name}".`);
+            cue(player, "targetSet");
             return;
           }
 
           clearActiveTarget(player);
           player.sendMessage(`${PREFIX}Active target cleared.`);
+          cue(player, "targetClear");
         });
       });
 

@@ -11,7 +11,7 @@
 import { world } from "@minecraft/server";
 import { cleanupLegacyState } from "./legacyCleanup.js";
 import { startUpdateEngine } from "./updateEngine.js";
-import { PREFIX } from "./constants.js";
+import { PREFIX, ADDON_VERSION } from "./constants.js";
 
 let started = false;
 
@@ -23,6 +23,6 @@ export function startWayfinder() {
   startUpdateEngine();
 
   world.sendMessage(
-    `${PREFIX}HUD active - each player has their own private HUD. §e/wayfinder:preset §ffor quick setup · §e/wayfinder:settings §ffor the menu · §e/wayfinder:map §ftoggle.`
+    `${PREFIX}v${ADDON_VERSION} active - every player has their own private HUD. Open everything with §e/wayfinder:menu§f.`
   );
 }

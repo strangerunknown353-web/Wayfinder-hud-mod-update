@@ -61,3 +61,20 @@ export function estimateInCurrentDimension(target, currentDimensionId) {
   }
   return null;
 }
+
+/**
+ * 2.0 Step 1: HUD line showing where the player's current position maps to
+ * in the linked dimension. Overworld shows Nether coordinates and vice
+ * versa; any other dimension returns null (no honest conversion exists).
+ */
+export function getLinkedCoordsLine(location, dimensionId) {
+  if (dimensionId === DEFAULT_DIMENSION) {
+    const n = overworldToNether(location);
+    return `§cNether ≈ ${n.x}, ${n.z}`;
+  }
+  if (dimensionId === NETHER_DIMENSION) {
+    const o = netherToOverworld(location);
+    return `§aOverworld ≈ ${o.x}, ${o.z}`;
+  }
+  return null;
+}
